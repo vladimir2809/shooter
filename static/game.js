@@ -18,6 +18,8 @@ var mouseX = null;
 var mouseY = null;
 var mouseOffsetX = 0;
 var mouseOffsetY = 0;
+
+var upgrWin = null;
 socket.on('message', function(data) {
     console.log(data);
 });
@@ -89,7 +91,7 @@ Bullets = function () {
 }
 var imageArr = new Map();
 var imageLoad = false;
-var nameImageArr = ['Explosion'];
+var nameImageArr = ['Explosion','star'];
 var countLoadImage = 0;
 var radius = 10;
 var camera = new Camera();
@@ -278,6 +280,7 @@ function drawAll()
             context.fillRect(player.x-radius-camera.x, player.y-radius - 7-camera.y, radius*2*player.HP/player.maxHP,4);
         }
     }
+    upgrWin.draw(context);
 }
 setInterval(drawAll, 16);
 
@@ -369,8 +372,9 @@ socket.on('stateBullets', function (data) {
 socket.on('getId', function (value) {
     movement.id = value;
     updateSize();
-    // camera.focus ()
     loadImageArr();
+    upgrWin = new upgradeWindow();
+    upgrWin.optUp();
 });
 socket.on('walls', function (data) {
     wallArr = data;

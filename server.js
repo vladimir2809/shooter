@@ -282,17 +282,20 @@ io.on('connection', function(socket) {
                 var DMG = players[attr].damage;
                 var timeAttack = players[attr].timeAttack;
                 var delayAttack= players[attr].delayAttack;
+                //break;
+            
+        
+                if (delayAttack <= timeAttack)
+                {
+
+                    bullets.shot(data.x,data.y,
+                        data.angle+accuracy-randomInteger(0,accuracy*2),
+                            DMG);
+                    players[attr].timeAttack = 0;
+                            //  console.log('shot');
+                }
                 break;
             }
-        }
-        if (delayAttack <= timeAttack)
-
-        {
-
-            bullets.shot(data.x,data.y,
-                data.angle+accuracy-randomInteger(0,accuracy*2),
-                    DMG);
-                    //  console.log('shot');
         }
         console.log (timeAttack, ' ', delayAttack)
     });
