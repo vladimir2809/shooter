@@ -160,6 +160,14 @@ var optionPlayer = function()
     this.speed = 2;
 
 }
+var playerLevelParam={
+    levelMaxHP: 1,
+    levelDelayAttack: 1,
+    levelAccuracy: 1,
+    levelDamage: 1,
+    levelSpeed: 1,
+}
+
 var Player = function(type='Player'){
     var opt= new optionPlayer();
     this.id = countId;
@@ -235,16 +243,49 @@ io.on('connection', function(socket) {
         //    color: color,
         //    angle: 0,
         //};
-    let coordXY = calcNewCoordinates();
-    players[socket.id].x = coordXY.x;
-    players[socket.id].y = coordXY.y;
-    io.to(socket.id).emit('getId', countId);
-    io.to(socket.id).emit('walls', walls.wallArr);
-    console.log(socket.id);
-    countId++; 
-    console.log(memorySizeOf(players, true));
+        let coordXY = calcNewCoordinates();
+        players[socket.id].x = coordXY.x;
+        players[socket.id].y = coordXY.y;
+        io.to(socket.id).emit('getId', countId);
+        io.to(socket.id).emit('walls', walls.wallArr);
+        console.log(socket.id);
+        countId++; 
+        console.log(memorySizeOf(players, true));
     });
+    // let optCurrent = [
+    //     {name: 'Броня',key:'maxHP',value: 100,level:1},
+    //     {name: 'Урон',key:'damage',value: 100,level:1},
+    //     {name: 'Скорострельность',key:'delayAttack',value: 100,level:1},
+    //     {name: 'Точность',key:'accuracy',value: 100,level:1},
+    //     {name: 'Скорость',key:'speed',value: 100,level:1},
+    // ]
+    socket.on('upgradeStart', function(data){  
+        console.log(socket.id);
+        for (attr in players)
+        {
 
+            if (players[attr].socketId==socket.id)
+            {
+                let dataUpgrade={
+
+                    optPlayer:{
+                        maxHP: players[attr].maxHP,
+                        damage: players[attr].damage,
+                        delayAttack: players[attr].delayAttack,
+                        accuracy: players[attr].accuracy,
+                        speed: players[attr].speed,
+                    },
+                    levelParam: playerLevelParam,
+                }
+                console.log("socket");
+                io.to(socket.id).emit('optUp', dataUpgrade);  
+            }
+                        
+        //io.socket.emit('optUP', optionPlayer);            
+        }
+
+        
+    })
     socket.on('movement', function(data) {
         var player = players[socket.id] || {};
         let dx = 0;
@@ -433,7 +474,8 @@ function playerBotMoving()
                         players[attr].timeAttack = 0;
                         var accuracy = 5;
                         bullets.shot(players[attr].x1,players[attr].y1,
-                                    players[attr].angle+accuracy-randomInteger(0,accuracy*2),10);
+                                    players[attr].angle+accuracy-randomInteger(0,accuracy*2),
+                                    players[attr].damage);
                        // console.log('SHOTBOT: '+players[attackId].id);
                     }
                 }       

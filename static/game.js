@@ -312,6 +312,10 @@ setInterval(function() {
     }
     //burstArr[0].start(300,300);
     if (burstArr[0].being==true)   burstArr[0].update();
+    if (upgrWin.visible == true)   upgrWin.update((mouseX - mouseOffsetX) / mouseMultX,
+                                                    (mouseY - mouseOffsetY) / mouseMultY,
+                                                    mouseLeftPress);
+    //)
    // console.log(camera);
     movement.camera = camera;
   socket.emit('movement', movement);
@@ -361,6 +365,19 @@ socket.on('statePlayers', function(data) {
     players = data;
     //console.log(data);
 });
+document.addEventListener('keydown', function(event){
+    if (event.key=="Enter")
+    {
+        event.preventDefault()
+        socket.emit('upgradeStart');
+    }
+})
+socket.on('optUp', function(data){
+    //alert(123);
+    console.log(data);
+    upgrWin.optUp(data);
+    upgrWin.visible=true;
+})
 socket.on('newBurst', function (data) {
     burstArr[0].start(data.x-camera.x,data.y-camera.y);
 });
@@ -374,7 +391,7 @@ socket.on('getId', function (value) {
     updateSize();
     loadImageArr();
     upgrWin = new upgradeWindow();
-    upgrWin.optUp();
+    //upgrWin.optUp();
 });
 socket.on('walls', function (data) {
     wallArr = data;
