@@ -156,7 +156,7 @@ var optionPlayer = function()
     this.maxHP = 100;
     this.delayAttack = 1250;
     this.accuracy = 5;
-    this.damage = 10;
+    this.damage = 50;
     this.speed = 2;
 
 }
