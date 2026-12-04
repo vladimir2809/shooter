@@ -29,13 +29,14 @@ var upgradeWindow = function (params)
         // this.damage = options.damage;
         // this.speed = options.speed;
         // this.levels = options.levels;
-        let options=data.optPlayer;
+        let options=data//.optPlayer;
+        console.log(options)
         this.optCurrent = [
-            {name: 'Броня',key:'maxHP',value: 100,level:1},
-            {name: 'Урон',key:'damage',value: 100,level:1},
-            {name: 'Скорострельность',key:'delayAttack',value: 100,level:1},
-            {name: 'Точность',key:'accuracy',value: 100,level:1},
-            {name: 'Скорость',key:'speed',value: 100,level:1},
+            {name: 'Броня',key:'levelMaxHP',value: 100,level:1},
+            {name: 'Урон',key:'levelDamage',value: 100,level:1},
+            {name: 'Скорострельность',key:'levelDelayAttack',value: 100,level:1},
+            {name: 'Точность',key:'levelAccuracy',value: 100,level:1},
+            {name: 'Скорость',key:'levelSpeed',value: 100,level:1},
         ]
         for (let i=0; i<this.optCurrent.length;i++)
         {
@@ -43,23 +44,25 @@ var upgradeWindow = function (params)
             {
                 if (this.optCurrent[i].key == attr)
                 {
-                    this.optCurrent[i].value=options[attr];
+                    this.optCurrent[i].level=options[attr];
                 }
             }
-        }
-        var levelParam=data.levelParam;
-        // var playerLevelParam={
-        //     levelMaxHP: 1,
-        //     levelDelayAttack: 1,
-        //     levelAccuracy: 1,
-        //     levelDamage: 1,
-        //     levelSpeed: 1,
-        // }
-        this.optCurrent[0].level=levelParam.levelMaxHP;
-        this.optCurrent[1].level=levelParam.levelDamage;
-        this.optCurrent[2].level=levelParam.levelDelayAttack;
-        this.optCurrent[3].level=levelParam.levelAccuracy;
-        this.optCurrent[4].level=levelParam.levelSpeed;
+        }                      //countPlus
+        this.countPlus=options.countPlus;
+        console.log(this.optCurrent)
+        // var levelParam=data.levelParam;
+        // // var playerLevelParam={
+        // //     levelMaxHP: 1,
+        // //     levelDelayAttack: 1,
+        // //     levelAccuracy: 1,
+        // //     levelDamage: 1,
+        // //     levelSpeed: 1,
+        // // }
+        // this.optCurrent[0].level=levelParam.levelMaxHP;
+        // this.optCurrent[1].level=levelParam.levelDamage;
+        // this.optCurrent[2].level=levelParam.levelDelayAttack;
+        // this.optCurrent[3].level=levelParam.levelAccuracy;
+        // this.optCurrent[4].level=levelParam.levelSpeed;
 
 
 
@@ -144,6 +147,7 @@ var upgradeWindow = function (params)
                 {
                    this.optCurrent[this.selectPosition].level++; 
                    this.countPlus--;
+                   socket.emit('upgradePlayer',this.optCurrent[this.selectPosition].key); 
                    this.beingUpgrade=false;
                 }
             }

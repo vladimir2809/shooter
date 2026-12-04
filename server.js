@@ -156,7 +156,7 @@ var optionPlayer = function()
     this.maxHP = 100;
     this.delayAttack = 1250;
     this.accuracy = 5;
-    this.damage = 50;
+    this.damage = 10;
     this.speed = 2;
 
 }
@@ -166,6 +166,7 @@ var playerLevelParam={
     levelAccuracy: 1,
     levelDamage: 1,
     levelSpeed: 1,
+    countPlus: 3,
 }
 
 var Player = function(type='Player'){
@@ -259,6 +260,9 @@ io.on('connection', function(socket) {
     //     {name: 'Точность',key:'accuracy',value: 100,level:1},
     //     {name: 'Скорость',key:'speed',value: 100,level:1},
     // ]
+    socket.on('upgradePlayer', function(data){
+        console.log(data);
+    });
     socket.on('upgradeStart', function(data){  
         console.log(socket.id);
         for (attr in players)
@@ -268,17 +272,17 @@ io.on('connection', function(socket) {
             {
                 let dataUpgrade={
 
-                    optPlayer:{
-                        maxHP: players[attr].maxHP,
-                        damage: players[attr].damage,
-                        delayAttack: players[attr].delayAttack,
-                        accuracy: players[attr].accuracy,
-                        speed: players[attr].speed,
-                    },
-                    levelParam: playerLevelParam,
+                    
+                    //     maxHP: players[attr].maxHP,
+                    //     damage: players[attr].damage,
+                    //     delayAttack: players[attr].delayAttack,
+                    //     accuracy: players[attr].accuracy,
+                    //     speed: players[attr].speed,
+                    
+                    //levelParam: playerLevelParam,
                 }
                 console.log("socket");
-                io.to(socket.id).emit('optUp', dataUpgrade);  
+                io.to(socket.id).emit('optUp', playerLevelParam);  
             }
                         
         //io.socket.emit('optUP', optionPlayer);            
