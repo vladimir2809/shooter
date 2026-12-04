@@ -366,11 +366,17 @@ socket.on('statePlayers', function(data) {
     //console.log(data);
 });
 document.addEventListener('keydown', function(event){
-    if (event.key=="Enter")
+    if (upgrWin.visible==true && event.key=="Enter")
+    {
+        event.preventDefault();
+        upgrWin.visible=false;
+    }
+    else  if (upgrWin.visible==false && event.key=="Enter")
     {
         event.preventDefault()
         socket.emit('upgradeStart');
     }
+
 })
 socket.on('optUp', function(data){
     //alert(123);

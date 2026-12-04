@@ -180,6 +180,8 @@ var Player = function(type='Player'){
     this.damage = opt.damage;
     this.delayAttack = opt.delayAttack; 
     this.accuracy = opt.accuracy;
+    this.levelParam = playerLevelParam;
+    
     this.vector = null;
     this.x = 300;
     this.y = 300;
@@ -262,27 +264,59 @@ io.on('connection', function(socket) {
     // ]
     socket.on('upgradePlayer', function(data){
         console.log(data);
+            for (attr in players)
+            {
+                
+                if (players[attr].socketId==socket.id)
+                {
+
+                switch(data)
+                {
+                    case "levelMaxHP": 
+                    {
+                        players[attr].maxHP*=1.1;
+                        players[attr].HP = players[attr].maxHP;
+                        players[attr].levelParam.levelMaxHP++;
+                        break;
+                    }
+                    case "levelDelayAttack": 
+                    {
+                        players[attr].delayAttack /= 1.1;
+                        players[attr].levelParam.levelDelayAttack++;
+                        break;
+                    }
+                    case "levelAccuracy": 
+                    {
+                        players[attr].accuracy /= 1.1;
+                        players[attr].levelParam.levelAccuracy++;
+                        break;
+                    }
+                    case "levelDamage": 
+                    {
+                        players[attr].damage *= 1.1;
+                        players[attr].levelParam.levelDamage++;
+                        break;
+                    }
+                    case "levelSpeed": 
+                    {
+                        players[attr].speed *= 1.1;
+                        players[attr].levelParam.levelSpeed++;
+                        break;
+                    }
+                    // levelSpeed: 1,
+                }
+            }
+        }
     });
     socket.on('upgradeStart', function(data){  
         console.log(socket.id);
         for (attr in players)
         {
-
+            
             if (players[attr].socketId==socket.id)
             {
-                let dataUpgrade={
-
                     
-                    //     maxHP: players[attr].maxHP,
-                    //     damage: players[attr].damage,
-                    //     delayAttack: players[attr].delayAttack,
-                    //     accuracy: players[attr].accuracy,
-                    //     speed: players[attr].speed,
-                    
-                    //levelParam: playerLevelParam,
-                }
-                console.log("socket");
-                io.to(socket.id).emit('optUp', playerLevelParam);  
+                io.to(socket.id).emit('optUp', players[attr].levelParam);  
             }
                         
         //io.socket.emit('optUP', optionPlayer);            
