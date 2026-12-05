@@ -20,25 +20,8 @@ var mouseOffsetX = 0;
 var mouseOffsetY = 0;
 
 var upgrWin = null;
-var levelScoreArr=[];
-for (let i=0;i<35;i++)
-{
-    if (i<2)
-    {
-        levelScoreArr.push(1);
-    }
-    else
-    {
-        lengthArr=levelScoreArr.length;
-        levelScoreArr.push(levelScoreArr[lengthArr-1] + levelScoreArr[lengthArr-2]);
-    }
-}
-for (let i=0;i<35;i++)
-{
-    levelScoreArr[i] *= 100;
-}
-levelScoreArr.splice(0,1);
-console.log('levelScoreArr',levelScoreArr);
+
+
 socket.on('message', function(data) {
     console.log(data);
 });
@@ -307,7 +290,7 @@ function drawAll()
             context.fillStyle = 'green';
             context.fillText('Score '+player.score,30, 500);
             context.fillStyle = 'red';
-            context.fillText('nextLevel '+levelScoreArr[player.level-1],30, 530);
+            context.fillText('nextLevel '+player.scoreNextLevel,30, 530);
         }
     }
     upgrWin.draw(context);
@@ -409,10 +392,16 @@ document.addEventListener('keydown', function(event){
     }
 
 })
+socket.on('optUpNoPlus', function(data){
+    //alert(123);
+    console.log(data);
+    upgrWin.optUp(data,false);
+    upgrWin.visible=true;
+})
 socket.on('optUp', function(data){
     //alert(123);
     console.log(data);
-    upgrWin.optUp(data);
+    upgrWin.optUp(data,true);
     upgrWin.visible=true;
 })
 socket.on('newBurst', function (data) {

@@ -10,7 +10,7 @@ var upgradeWindow = function (params)
     this.starsNameImage=["star",'starContur'];
     this.selectPosition=2;
     this.beingUpgrade=true;
-    this.countPlus=2;// количество дуступных разов пркачки.
+    this.countPlus=0;// количество дуступных разов пркачки.
     this.init = function ()
     {
         this.imageArr[0]=new Image();
@@ -20,7 +20,7 @@ var upgradeWindow = function (params)
         this.imageArr[1].src="/static/img/"+this.starsNameImage[1]+".png"; 
     }
     this.init();
-    this.optUp = function(data)
+    this.optUp = function(data, addPlus=false)
     {
         
         // this.maxHP = options.maxHP;
@@ -48,7 +48,10 @@ var upgradeWindow = function (params)
                 }
             }
         }                      //countPlus
-        this.countPlus=options.countPlus;
+        if (addPlus==true)    
+        {
+            this.countPlus += options.countPlus;
+        }
         console.log(this.optCurrent)
         // var levelParam=data.levelParam;
         // // var playerLevelParam={

@@ -20,6 +20,26 @@ var radius = 10;
 var distAttack = 300;
 var timeIter = 0;
 var line = { x:null, y:null, x1:null, y1:null, numP:null };// линия для вычесления пересечений
+var levelScoreArr=[];
+for (let i=0;i<35;i++)
+{
+    if (i<2)
+    {
+        levelScoreArr.push(1);
+    }
+    else
+    {
+        lengthArr=levelScoreArr.length;
+        levelScoreArr.push(levelScoreArr[lengthArr-1] + levelScoreArr[lengthArr-2]);
+    }
+}
+for (let i=0;i<35;i++)
+{
+    levelScoreArr[i] *= 100;
+}
+levelScoreArr.splice(0,2);
+levelScoreArr.splice(1,1);
+console.log('levelScoreArr',levelScoreArr);
 console.log(__dirname);
 app.set('port', 5000);
 app.use('/static', express.static(__dirname + '/static'));
@@ -160,7 +180,7 @@ var optionPlayer = function()
     this.maxHP = 100;
     this.delayAttack = 1250;
     this.accuracy = 5;
-    this.damage = 100;
+    this.damage = 20;
     this.speed = 2;
 
 }
@@ -170,7 +190,7 @@ var playerLevelParam={
     levelAccuracy: 1,
     levelDamage: 1,
     levelSpeed: 1,
-    countPlus: 3,
+    countPlus: 1,
 }
 
 var Player = function(type='Player'){
@@ -320,8 +340,8 @@ io.on('connection', function(socket) {
             
             if (players[attr].socketId==socket.id)
             {
-                    
-                io.to(socket.id).emit('optUp', players[attr].levelParam);  
+                    // if (data.noAddPlus!=undefined)
+                io.to(socket.id).emit('optUpNoPlus', players[attr].levelParam);  
             }
                         
         //io.socket.emit('optUP', optionPlayer);            
@@ -619,7 +639,16 @@ setInterval(function() {
         players[attr].lineArr = calcLineArr(players[attr], 'Player', players[attr].id);
         if ( players[attr].type == 'Player')
         {
-             players[attr].timeAttack += timeIter;
+            players[attr].timeAttack += timeIter;
+            if (players[attr].score>=levelScoreArr[players[attr].level-1])
+            {
+                players[attr].level++;
+                // if (players[attr].socketId==socket.id)
+                // {
+                    
+                io.to(players[attr].socketId).emit('optUp', players[attr].levelParam);  
+                // }
+            }
         }
     }
     playerBotMoving();
@@ -666,7 +695,8 @@ setInterval(function() {
                             color:players[attr2].color,
                             delayAttack:players[attr2].delayAttack,
                             score: players[attr2].score,
-                            level: players[attr2].level
+                            level: players[attr2].level,
+                            scoreNextLevel: levelScoreArr[players[attr2].level-1]
                         }
                         playersTrue.push(player);
                     }
