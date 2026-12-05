@@ -51,7 +51,7 @@ var Bullets = function () {
             this.bulletArr.push(bullet);
         }
     }
-    this.shot=function(x,y,angle,DMG)
+    this.shot=function(x,y,angle,DMG,authorId=null)
     {
         for (let i = 0; i < quantityBullet;i++)
         if (this.bulletArr[i].being==false)
@@ -62,7 +62,10 @@ var Bullets = function () {
             bullet.y = y;
             bullet.angle = angle;
             bullet.DMG = DMG;
+            bullet.author=authorId;
             this.bulletArr[i] = bullet;
+
+            
             break;
         }
         //this.bulletArr.push(bullet);
@@ -81,6 +84,7 @@ var Bullets = function () {
                 this.bulletArr[i].y += dy;
                 this.bulletArr[i].dist += Math.sqrt(dx * dx + dy * dy);
                 if (this.bulletArr[i].dist > distAttack) this.kill(i);
+                
             }
         }
     }
@@ -156,7 +160,7 @@ var optionPlayer = function()
     this.maxHP = 100;
     this.delayAttack = 1250;
     this.accuracy = 5;
-    this.damage = 10;
+    this.damage = 100;
     this.speed = 2;
 
 }
@@ -181,7 +185,8 @@ var Player = function(type='Player'){
     this.delayAttack = opt.delayAttack; 
     this.accuracy = opt.accuracy;
     this.levelParam = playerLevelParam;
-    
+    this.level=1;
+    this.score = 0;
     this.vector = null;
     this.x = 300;
     this.y = 300;
@@ -361,6 +366,7 @@ io.on('connection', function(socket) {
                 var DMG = players[attr].damage;
                 var timeAttack = players[attr].timeAttack;
                 var delayAttack= players[attr].delayAttack;
+                var author=players[attr].id;
                 //break;
             
         
@@ -369,7 +375,7 @@ io.on('connection', function(socket) {
 
                     bullets.shot(data.x,data.y,
                         data.angle+accuracy-randomInteger(0,accuracy*2),
-                            DMG);
+                            DMG, author);
                     players[attr].timeAttack = 0;
                             //  console.log('shot');
                 }
@@ -513,7 +519,7 @@ function playerBotMoving()
                         var accuracy = 5;
                         bullets.shot(players[attr].x1,players[attr].y1,
                                     players[attr].angle+accuracy-randomInteger(0,accuracy*2),
-                                    players[attr].damage);
+                                    players[attr].damage, players[attr].id);
                        // console.log('SHOTBOT: '+players[attackId].id);
                     }
                 }       
@@ -548,6 +554,15 @@ function collisionPlayerBullets(player)
                     players[attr].x = coordXY.x;
                     players[attr].y = coordXY.y;
                     players[attr].HP = players[attr].maxHP;
+                    for (var attr2 in players)
+                    {
+                        if (players[attr2].id==bullets.bulletArr[i].author)
+                        {
+                            players[attr2].score+=100;
+                    //     console.log()
+                            console.log(attr2, players[attr2].score)
+                        }
+                    }
                 }
                 bullets.kill(i);
                 io.sockets.emit('newBurst',{x:bullet.x,y:bullet.y});
@@ -650,6 +665,8 @@ setInterval(function() {
                             angle: players[attr2].angle,
                             color:players[attr2].color,
                             delayAttack:players[attr2].delayAttack,
+                            score: players[attr2].score,
+                            level: players[attr2].level
                         }
                         playersTrue.push(player);
                     }

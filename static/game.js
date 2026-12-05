@@ -20,6 +20,25 @@ var mouseOffsetX = 0;
 var mouseOffsetY = 0;
 
 var upgrWin = null;
+var levelScoreArr=[];
+for (let i=0;i<35;i++)
+{
+    if (i<2)
+    {
+        levelScoreArr.push(1);
+    }
+    else
+    {
+        lengthArr=levelScoreArr.length;
+        levelScoreArr.push(levelScoreArr[lengthArr-1] + levelScoreArr[lengthArr-2]);
+    }
+}
+for (let i=0;i<35;i++)
+{
+    levelScoreArr[i] *= 100;
+}
+levelScoreArr.splice(0,1);
+console.log('levelScoreArr',levelScoreArr);
 socket.on('message', function(data) {
     console.log(data);
 });
@@ -258,6 +277,7 @@ function drawAll()
         context.arc(player.x-camera.x, player.y-camera.y, radius, 0, 2 * Math.PI);
         context.fill();
         context.stroke();
+     
     }
     bullets.drawBullets(context);
     for (let i = 0; i < wallArr.length;i++)
@@ -279,8 +299,19 @@ function drawAll()
             context.fillStyle= 'green';
             context.fillRect(player.x-radius-camera.x, player.y-radius - 7-camera.y, radius*2*player.HP/player.maxHP,4);
         }
+        if (movement.id==player.id)
+        {
+            context.font = "18px Arial"
+            context.fillStyle = 'blue';
+            context.fillText('level '+player.level,30, 470);
+            context.fillStyle = 'green';
+            context.fillText('Score '+player.score,30, 500);
+            context.fillStyle = 'red';
+            context.fillText('nextLevel '+levelScoreArr[player.level-1],30, 530);
+        }
     }
     upgrWin.draw(context);
+
 }
 setInterval(drawAll, 16);
 
