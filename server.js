@@ -180,7 +180,7 @@ var optionPlayer = function()
     this.maxHP = 100;
     this.delayAttack = 1250;
     this.accuracy = 5;
-    this.damage = 20;
+    this.damage = 200;
     this.speed = 2;
 
 }
@@ -190,7 +190,7 @@ var playerLevelParam={
     levelAccuracy: 1,
     levelDamage: 1,
     levelSpeed: 1,
-    countPlus: 1,
+    countPlus: 0,
 }
 
 var Player = function(type='Player'){
@@ -207,6 +207,7 @@ var Player = function(type='Player'){
     this.levelParam = playerLevelParam;
     this.level=1;
     this.score = 0;
+    this.countUpdate=0;
     this.vector = null;
     this.x = 300;
     this.y = 300;
@@ -289,12 +290,12 @@ io.on('connection', function(socket) {
     // ]
     socket.on('upgradePlayer', function(data){
         console.log(data);
-            for (attr in players)
+        for (attr in players)
+        {
+            
+            if (players[attr].socketId==socket.id)
             {
-                
-                if (players[attr].socketId==socket.id)
-                {
-
+                players[attr].levelParam.countPlus--;
                 switch(data)
                 {
                     case "levelMaxHP": 
@@ -334,14 +335,14 @@ io.on('connection', function(socket) {
         }
     });
     socket.on('upgradeStart', function(data){  
-        console.log(socket.id);
+        console.log(338, socket.id);
         for (attr in players)
         {
             
             if (players[attr].socketId==socket.id)
             {
                     // if (data.noAddPlus!=undefined)
-                io.to(socket.id).emit('optUpNoPlus', players[attr].levelParam);  
+                io.to(socket.id).emit('optUp', players[attr].levelParam);  
             }
                         
         //io.socket.emit('optUP', optionPlayer);            
@@ -643,6 +644,7 @@ setInterval(function() {
             if (players[attr].score>=levelScoreArr[players[attr].level-1])
             {
                 players[attr].level++;
+                players[attr].levelParam.countPlus++;
                 // if (players[attr].socketId==socket.id)
                 // {
                     

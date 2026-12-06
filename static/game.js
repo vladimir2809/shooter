@@ -392,16 +392,16 @@ document.addEventListener('keydown', function(event){
     }
 
 })
-socket.on('optUpNoPlus', function(data){
-    //alert(123);
-    console.log(data);
-    upgrWin.optUp(data,false);
-    upgrWin.visible=true;
-})
+// socket.on('optUpNoPlus', function(data){
+//     //alert(123);
+//     console.log(data);
+//     upgrWin.optUp(data,false);
+//     upgrWin.visible=true;
+// })
 socket.on('optUp', function(data){
     //alert(123);
     console.log(data);
-    upgrWin.optUp(data,true);
+    upgrWin.optUp(data);
     upgrWin.visible=true;
 })
 socket.on('newBurst', function (data) {

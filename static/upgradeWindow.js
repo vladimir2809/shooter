@@ -20,7 +20,7 @@ var upgradeWindow = function (params)
         this.imageArr[1].src="/static/img/"+this.starsNameImage[1]+".png"; 
     }
     this.init();
-    this.optUp = function(data, addPlus=false)
+    this.optUp = function(data/*, addPlus=false*/)
     {
         
         // this.maxHP = options.maxHP;
@@ -47,11 +47,13 @@ var upgradeWindow = function (params)
                     this.optCurrent[i].level=options[attr];
                 }
             }
-        }                      //countPlus
-        if (addPlus==true)    
-        {
-            this.countPlus += options.countPlus;
-        }
+        }      
+        this.countPlus = options.countPlus;
+        //countPlus
+        // if (addPlus==true)    
+        // {
+        //     this.countPlus += options.countPlus;
+        // }
         console.log(this.optCurrent)
         // var levelParam=data.levelParam;
         // // var playerLevelParam={
