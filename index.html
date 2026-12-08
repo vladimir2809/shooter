@@ -14,6 +14,26 @@
             /* top: 50%; */
             /* transform: translate(-50%, -50%); */
         }
+        .formSignIn{
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 15px;
+            border: 1px solid black;
+            border-radius: 15px;
+            background-color: white;
+            z-index: 10;
+        }
+        h3{
+            margin: 0;
+            padding: 0;
+        }
+        button{
+            
+            display: block;
+            margin: 10px auto;
+        }
     </style>
     <script src="/socket.io/socket.io.js"></script>
     <script src="/static/function.js"></script>
@@ -23,6 +43,17 @@
 <body>
     <canvas id="canvas" width="550" height="550" ></canvas>
 </body>
-
+<form action="" class="formSignIn">
+    <h3 class="formSignIn__title">Вход в шутер</h3>
+    <label for="formSignIn__login">Введети ваш логин.</label>
+    <br>
+    <input type="text" class="formSignIn__login">
+    <br>
+    <label for="formSignIn__password">Введети ваш пароль.</label>
+    <br>
+    <input type="password" class="formSignIn__password">
+    <br>
+    <button class="formSignIn__button">Войти</button>
+</form>
 <script src="/static/game.js"></script>
 </html>
