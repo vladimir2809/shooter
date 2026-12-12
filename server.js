@@ -9,7 +9,7 @@ var app = express();
 var server = http.Server(app);
 var io = socketIO(server);
 var countId = 0;
-var quantityBot = 8;
+var quantityBot = 3;//8;
 var quantityBullet = 100;
 var quantityWall = 100;
 var pi = 3.1415926;
@@ -19,6 +19,7 @@ var mapSize=40;
 var radius = 10;
 var distAttack = 300;
 var timeIter = 0;
+var flowEnergy=10;
 var line = { x:null, y:null, x1:null, y1:null, numP:null };// линия для вычесления пересечений
 var levelScoreArr=[];
 for (let i=0;i<35;i++)
@@ -177,10 +178,10 @@ var Walls=function()
 }
 var optionPlayer = function()
 {
-    this.maxHP = 100;
+    this.standartEnergy = 100;
     this.delayAttack = 1250;
     this.accuracy = 5;
-    this.damage = 200;
+    this.damage = 25;
     this.speed = 2;
 
 }
@@ -198,9 +199,10 @@ var Player = function(type='Player'){
     this.id = countId;
     this.being = true;
     this.type = type;
-    this.maxHP = opt.maxHP;
-    this.HP = opt.maxHP;  
+    this.standartEnergy = opt.standartEnergy;
+    this.energy = opt.standartEnergy;  
     this.speed = opt.speed; 
+    this.speedStandart=opt.speed;
     this.damage = opt.damage;
     this.delayAttack = opt.delayAttack; 
     this.accuracy = opt.accuracy;
@@ -250,8 +252,8 @@ io.on('connection', function(socket) {
         player.socketId = socket.id;
         player.id = countId;
         player.type = 'Player';
-        player.maxHP = player.maxHP;
-        player.HP = player.maxHP;
+        player.standartEnergy = player.standartEnergy;
+        player.energy = player.standartEnergy;
         player.x = 0;
         player.y = 0;
         player.x1 = 0;
@@ -263,8 +265,8 @@ io.on('connection', function(socket) {
         players[socket.id] = player;
         //players[socket.id] = {
         //    id: countId,
-        //    maxHP:100,
-        //    HP:100,
+        //    standartEnergy:100,
+        //    energy:100,
         //    x: 300,
         //    y: 300,
         //    x1:0,
@@ -282,7 +284,7 @@ io.on('connection', function(socket) {
         console.log(memorySizeOf(players, true));
     });
     // let optCurrent = [
-    //     {name: 'Броня',key:'maxHP',value: 100,level:1},
+    //     {name: 'Броня',key:'standartEnergy',value: 100,level:1},
     //     {name: 'Урон',key:'damage',value: 100,level:1},
     //     {name: 'Скорострельность',key:'delayAttack',value: 100,level:1},
     //     {name: 'Точность',key:'accuracy',value: 100,level:1},
@@ -300,8 +302,8 @@ io.on('connection', function(socket) {
                 {
                     case "levelMaxHP": 
                     {
-                        players[attr].maxHP*=1.1;
-                        players[attr].HP = players[attr].maxHP;
+                        players[attr].standartEnergy*=1.1;
+                        players[attr].energy = players[attr].standartEnergy;
                         players[attr].levelParam.levelMaxHP++;
                         break;
                     }
@@ -374,6 +376,11 @@ io.on('connection', function(socket) {
             player.x -= dx;
             player.y -= dy;
         }
+        if (dx!=0 || dy!=0)
+        {
+            
+            player.energy-=flowEnergy / (1000 / timeIter);
+        }
         player.angle = data.angle;
         player.camera = data.camera;
         //console.log(player.camera);
@@ -391,13 +398,14 @@ io.on('connection', function(socket) {
                 //break;
             
         
-                if (delayAttack <= timeAttack)
+                if (delayAttack <= timeAttack && players[attr].energy>60)
                 {
 
                     bullets.shot(data.x,data.y,
                         data.angle+accuracy-randomInteger(0,accuracy*2),
                             DMG, author);
                     players[attr].timeAttack = 0;
+                    players[attr].energy-=10;
                             //  console.log('shot');
                 }
                 break;
@@ -447,8 +455,8 @@ function playerBotInit(quantity)
         player = new Player();
         player.id = countId;
         player.type = 'Bot';
-        player.maxHP = 100;
-        player.HP = player.maxHP;
+        player.standartEnergy = 100;
+        player.energy = player.standartEnergy;
         let coordXY = calcNewCoordinates();
         player.x = coordXY.x;
         player.y = coordXY.y;
@@ -460,7 +468,7 @@ function playerBotInit(quantity)
         countId++;
     }
 }
-function playerBotMoving()
+function playerBotMoving(timeIter)
 {
     var time1 = new Date().getTime();
     for (var attr in players)
@@ -492,6 +500,7 @@ function playerBotMoving()
                     players[attr].vector = null;
                     players[attr].x -= dx;
                     players[attr].y -= dy;
+                    players[attr].energy-=flowEnergy / (1000 / timeIter);
                 }
             }
           //  players[attr].angle = 0;
@@ -512,10 +521,10 @@ function playerBotMoving()
                         crossLinePlayer(players[attr],players[attr2])==false)
                     {
                         
-                        if (minHP>players[attr2].HP )
+                        if (minHP>players[attr2].energy )
                         {
                             attackId = attr2;
-                            minHP = players[attr2].HP;
+                            minHP = players[attr2].energy;
                         }
                         
                     }
@@ -533,10 +542,13 @@ function playerBotMoving()
                 if (Math.abs(players[attr].angle-angle)<1)
                 {
                     players[attr].timeAttack += timeIter;
-                    if (players[attr].delayAttack < players[attr].timeAttack)
+                    if (players[attr].delayAttack < players[attr].timeAttack &&
+                        players[attr].energy>60
+                       )
                     {
 
                         players[attr].timeAttack = 0;
+                        players[attr].energy-=10;
                         var accuracy = 5;
                         bullets.shot(players[attr].x1,players[attr].y1,
                                     players[attr].angle+accuracy-randomInteger(0,accuracy*2),
@@ -568,13 +580,13 @@ function collisionPlayerBullets(player)
             if (bullet.being==true)
             if (calcDist(player.x,player.y,bullet.x,bullet.y)<radius+2)
             {
-                players[attr].HP -= bullet.DMG;
-                if (players[attr].HP<=0)
+                players[attr].energy -= bullet.DMG;
+                if (players[attr].energy<=0)
                 {
                     let coordXY = calcNewCoordinates();
                     players[attr].x = coordXY.x;
                     players[attr].y = coordXY.y;
-                    players[attr].HP = players[attr].maxHP;
+                    players[attr].energy = players[attr].standartEnergy;
                     for (var attr2 in players)
                     {
                         if (players[attr2].id==bullets.bulletArr[i].author)
@@ -652,8 +664,19 @@ setInterval(function() {
                 // }
             }
         }
+        
+        if (players[attr].energy<players[attr].standartEnergy)
+        {
+            players[attr].energy+=flowEnergy / (1000 / timeIter);
+            if(players[attr].energy>=players[attr].standartEnergy)
+            {
+                players[attr].energy=players[attr].standartEnergy;
+            }
+        }
+        players[attr].speed=players[attr].speedStandart * (0.5+players[attr].energy / 200);
+        //console.log(timeIter);
     }
-    playerBotMoving();
+    playerBotMoving(timeIter);
   //  bullets.shot(10,10,0,20);
     let bulletsTrue = [];
     for (let i = 0; i < quantityBullet;i++)
@@ -691,8 +714,8 @@ setInterval(function() {
                             y: players[attr2].y,
                             /*  x1: players[attr2].x1,
                             y1: players[attr2].y1,*/
-                            HP: players[attr2].HP,
-                            maxHP: players[attr2].maxHP,
+                            energy: players[attr2].energy,
+                            standartEnergy: players[attr2].standartEnergy,
                             angle: players[attr2].angle,
                             color:players[attr2].color,
                             delayAttack:players[attr2].delayAttack,

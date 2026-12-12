@@ -275,12 +275,17 @@ function drawAll()
     for (var id in players) 
     {
         var player = players[id];
-        if (player.HP>0)
+        if (player.energy>0)
         {
-            context.fillStyle= 'red';
-            context.fillRect(player.x-radius-camera.x, player.y-radius - 7-camera.y, radius*2,4);
-            context.fillStyle= 'green';
-            context.fillRect(player.x-radius-camera.x, player.y-radius - 7-camera.y, radius*2*player.HP/player.maxHP,4);
+            context.font = "14px Arial"
+            context.fillStyle = 'blue';
+            context.fillText(''+Math.ceil(player.energy),
+                                player.x-radius-camera.x-2, 
+                                player.y-radius - 7-camera.y);
+            // context.fillStyle= 'red';
+            // context.fillRect(player.x-radius-camera.x, player.y-radius - 7-camera.y, radius*2,4);
+            // context.fillStyle= 'green';
+            // context.fillRect(player.x-radius-camera.x, player.y-radius - 7-camera.y, radius*2*player.HP/player.maxHP,4);
         }
         if (movement.id==player.id)
         {
