@@ -222,8 +222,10 @@ window.onblur = function()  {
       movement.up = false;
      // D
       movement.right = false;
-     // S
+     // W
       movement.down = false;
+     // E
+      movement.laser = false;
 
   // Снижение активности, если пользователь перешел на другую вкладку
 };
@@ -319,6 +321,14 @@ setInterval(function() {
     timeIter = timeNow - timeOld;
     timeOld = new Date().getTime();
     movement.timeAttack += timeIter;
+    if (checkPressKey('KeyE')==true)
+    {
+        movement.laser=true;
+    }
+    else
+    {
+        movement.laser=false;      
+    }
     if (mouseLeftPress==true)
     {
         
@@ -422,6 +432,7 @@ socket.on('getId', function (value) {
     updateSize();
     loadImageArr();
     upgrWin = new upgradeWindow();
+    initKeyboardAndMouse(['KeyE'])
     //upgrWin.optUp();
 });
 socket.on('walls', function (data) {
