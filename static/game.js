@@ -21,7 +21,9 @@ var mouseOffsetY = 0;
 
 var upgrWin = null;
 
-
+var laserTimer=0;
+var laserBulletNum=null;
+var bulletLaser=null;
 socket.on('message', function(data) {
     console.log(data);
 });
@@ -64,7 +66,7 @@ var movement = {
   delayAttack:null,
   timeAttack: 0,
 }
-Bullets = function () {
+var Bullets = function () {
     this.bullet = {
       //  being:false,
         x:null,
@@ -78,7 +80,7 @@ Bullets = function () {
     {
         for (let i = 0; i < this.bulletArr.length;i++)
         {
-            if (this.bulletArr[i].being==true)
+            if (this.bulletArr[i].being==true && this.bulletArr[i].type=='gan')
             {
                 context.beginPath();
                 context.fillStyle = "#FFFF00";
@@ -88,7 +90,39 @@ Bullets = function () {
 	            context.strokeStyle = 'red';
 	            context.stroke();
             }
+            // if (this.bulletArr[i].being==true && this.bulletArr[i].type=='laser' 
+            //     //&&   laserTimer<=0
+            // )
+            // {
+            //     laserTimer=1500;
+            //     laserBulletNum=i;
+            //     bulletLaser=JSON.parse(JSON.stringify(this.bulletArr[i]));
+            //     break;
+            //     // alert(2);
+            // }
+            
         }
+        // if (laserTimer<=0)
+        // {
+        //     laserBulletNum=null;
+        // }
+
+        if (laserTimer>0)
+        {
+            // let bullet =this.bulletArr[laserBulletNum];
+            //context.strokeStyle='red';
+            context.beginPath();       // начинаем новый путь
+            context.moveTo(bulletLaser.xStart-camera.x, bulletLaser.yStart-camera.y);    // ставим «перо» в начальную точку (x, y)
+            context.lineTo(bulletLaser.x-camera.x, bulletLaser.y-camera.y);  // проводим линию до конечной точки (x, y)
+            context.strokeStyle = '#ff5733'; // цвет линии
+            // context.lineWidth = 4;     // толщина в пикселях
+            context.stroke();          // отрисовываем линию
+            // context.restore();
+            // alert(1);
+            laserTimer-=timeIter;
+
+        }
+        console.log(laserTimer)
     }
 }
 var imageArr = new Map();
@@ -321,7 +355,8 @@ setInterval(function() {
     timeIter = timeNow - timeOld;
     timeOld = new Date().getTime();
     movement.timeAttack += timeIter;
-    if (checkPressKey('KeyE')==true)
+    if (keyUpDuration('KeyE',200)==true)
+    // if (checkPressKey('KeyE'))
     {
         movement.laser=true;
     }
@@ -421,6 +456,12 @@ socket.on('optUp', function(data){
 })
 socket.on('newBurst', function (data) {
     burstArr[0].start(data.x-camera.x,data.y-camera.y);
+});
+socket.on('newLaser',function(data){
+    laserTimer=65;
+    // laserBulletNum=i;
+    bulletLaser=JSON.parse(JSON.stringify(data));
+    // alert(2);
 });
 socket.on('stateBullets', function (data) {
    // console.log(data);

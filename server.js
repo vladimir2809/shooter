@@ -9,7 +9,7 @@ var app = express();
 var server = http.Server(app);
 var io = socketIO(server);
 var countId = 0;
-var quantityBot = 3;//8;
+var quantityBot = 8;
 var quantityBullet = 100;
 var quantityWall = 100;
 var pi = 3.1415926;
@@ -55,9 +55,11 @@ var Bullets = function () {
 
     this.bullet = {
         being:false,
-        type: 'gan',
+        type: null,
         x:null,
         y:null,
+        xStart:null,
+        yStart: null,
         angle:null,
         dist: 0,
         DMG:null,
@@ -83,6 +85,11 @@ var Bullets = function () {
             bullet.type=type;
             bullet.x = x;
             bullet.y = y;
+            
+            bullet.xStart=x,
+            bullet.yStart=y,
+            bullet.y+=radius * 3 * Math.sin(pi*(this.bulletArr[i].angle - 90) / 180) ;
+            bullet.x+=radius * 3* Math.cos(pi * (this.bulletArr[i].angle - 90) / 180) ;
             bullet.angle = angle;
             bullet.DMG = DMG;
             bullet.author=authorId;
@@ -109,17 +116,42 @@ var Bullets = function () {
                 if (this.bulletArr[i].dist > distAttack) this.kill(i);
                 
             }
-            if (this.bulletArr[i].being==true && this.bulletArr[i].type=="laser")
+          
+        }
+        let indexArr=[];
+        for (let i=0;i < this.bulletArr.length;i++)
+        {
+            if (this.bulletArr[i].being==true && this.bulletArr[i].type=="laser")    
             {
-                
+                indexArr.push(i);
+            }
+        }
+        if (indexArr.length>0)
+        {
+            
+            for (let i=0;i<indexArr.length;i++)
+            {
+                let index=indexArr[i]
                 let dx = 0;
                 let dy = 0;
-                dy = this.speed * Math.sin(pi*(this.bulletArr[i].angle - 90) / 180) ;
-                dx = this.speed * Math.cos(pi * (this.bulletArr[i].angle - 90) / 180) ;
-                this.bulletArr[i].x += dx;
-                this.bulletArr[i].y += dy;
-                this.bulletArr[i].dist += Math.sqrt(dx * dx + dy * dy);
-                if (this.bulletArr[i].dist > distAttack) this.kill(i);
+                dy = this.speed * Math.sin(pi*(this.bulletArr[index].angle - 90) / 180) / 10 ;
+                dx = this.speed * Math.cos(pi * (this.bulletArr[index].angle - 90) / 180) / 10;
+                this.bulletArr[index].x += dx;
+                this.bulletArr[index].y += dy;
+                this.bulletArr[index].dist += Math.sqrt(dx * dx + dy * dy);
+                if (this.bulletArr[i].dist > distAttack) 
+                {
+                    if(this.bulletArr[i].type=='laser')
+                    {
+                        io.sockets.emit('newLaser',{
+                            xStart:this.bulletArr[i].xStart,
+                            yStart:this.bulletArr[i].yStart,
+                            x:this.bulletArr[i].x,
+                            y:this.bulletArr[i].y});
+
+                        this.kill(i);
+                    }
+                }
                 
             }
         }
@@ -140,21 +172,54 @@ var Bullets = function () {
             for (let j = 0; j < this.bulletArr.length;j++)
             {
                 bullet = this.bulletArr[j];
-                if (bullet.being==true)
+                if (bullet.being==true )
                 if (bullet.x>wall.x && bullet.x<wall.x+wall.width &&
                     bullet.y>wall.y && bullet.y<wall.y+wall.height)
                 {
-                    this.kill(j);
+                    
+                    //if (bullet.type=='gan')
                     if (bullet.type=='gan')
-                    io.sockets.emit('newBurst',{x:bullet.x,y:bullet.y});
+                    {
+                        io.sockets.emit('newBurst',{x:bullet.x,y:bullet.y});
+                        
+                    }
+                    if (bullet.type=='laser')
+                    {
+                         io.sockets.emit('newLaser',{
+                            xStart:bullet.xStart,
+                            yStart:bullet.yStart,
+                            x:bullet.x,
+                            y:bullet.y});
+                    }
+                    this.kill(j);
                 }
+                // if(bullet.being==true && this.bullet.type=='laser')
+                // {
+                //     io.sockets.emit('newLaser',{
+                //             xStart:bullet.xStart,
+                //             yStart:bullet.yStart,
+                //             x:bullet.x,
+                //             y:bullet.y});
+                //     this.kill(j);
+                // }
             }
         }
         for (let i = 0; i < this.bulletArr.length;i++)
         {
             bullet = this.bulletArr[i];
+            if (this.bullet.being==true)
             if (bullet.x>screenWidth || bullet.y>screenHeight ||  bullet.x<0 || bullet.y<0   )
             {
+                if (bullet.type=='laser')
+                    {
+                        io.sockets.emit('newLaser',{
+                            xStart:bullet.xStart,
+                            yStart:bullet.yStart,
+                            x:bullet.x,
+                            y:bullet.y});
+
+                        this.kill(i);
+                    }
                 this.kill(i);
             }
         }
@@ -391,15 +456,15 @@ io.on('connection', function(socket) {
             {
                 if (players[attr].id==data.id)
                 {
-                    var accuracy = players[attr].accuracy;
-                    var DMG = players[attr].damage;
+                    let accuracy = players[attr].accuracy;
+                    let DMG = players[attr].damage;
                     //var timeAttack = players[attr].timeAttack;
                     //var delayAttack= players[attr].delayAttack;
-                    var author=players[attr].id;
+                    let author=players[attr].id;
                     bullets.shot(data.x,data.y,
                                 data.angle+accuracy-randomInteger(0,accuracy*2),
-                                    DMG, author);
-                    //console.log("laser");
+                                    DMG, author,'laser');
+                    console.log("laser");
                 }
             }
 
@@ -611,50 +676,55 @@ function collisionPlayerBullets(player)
         let player = players[attr];
         for (let i = 0; i < bullets.bulletArr.length;i++)
         {
-            bullet = bullets.bulletArr[i];
+            let bullet = bullets.bulletArr[i];
             if (bullet.being==true)
-            if (bullet.type='gan')
+            if (bullet.type=='gan')
             if (calcDist(player.x,player.y,bullet.x,bullet.y)<radius+2)
             {
-                colisionPlayer(i,attr, bullet);
-                // players[attr].energy -= bullet.DMG;
-                // if (players[attr].energy<=0)
-                // {
-                //     let coordXY = calcNewCoordinates();
-                //     players[attr].x = coordXY.x;
-                //     players[attr].y = coordXY.y;
-                //     players[attr].energy = players[attr].standartEnergy;
-                //     for (var attr2 in players)
-                //     {
-                //         if (players[attr2].id==bullets.bulletArr[i].author)
-                //         {
-                //             players[attr2].score+=100;
-                //     //     console.log()
-                //             console.log(attr2, players[attr2].score)
-                //         }
-                //     }
-                // }
-                // bullets.kill(i);
-                // if (bullet.type='gan')
-                // {
-                //     io.sockets.emit('newBurst',{x:bullet.x,y:bullet.y});
-                // }
-
+                collisionPlayer(i,attr, bullet);
             }
-            if (bullet.being==true && bullet.type=='laser')
-            {
-                for(let i=0;i<100;i++)
-                {
-                    bullets.update()
-                    if (calcDist(player.x,player.y,bullet.x,bullet.y)<radius+2)
-                    {
-                            colisionPlayer(i,attr, bullet);
-                    }
-                }
-            }
+         
         }
     }
-    function colisionPlayer(i,attr, bullet)
+    for (let i = 0; i < bullets.bulletArr.length;i++)
+    {
+        let bullet = bullets.bulletArr[i];
+        if (bullet.being==true && bullet.type=='laser')
+        {
+            for(let j=0;j<250;j++)
+            {
+                bullets.update();
+                bullets.collisionWalls(walls.wallArr);
+                let flagBreak=false;
+                for (var attr in players)
+                {
+                    let player = players[attr];
+                    if (calcDist(player.x,player.y,bullet.x,bullet.y)<radius)
+                    {
+                        collisionPlayer(i,attr, bullet);
+                        console.log(bullet);
+                        io.sockets.emit('newLaser',{
+                            xStart:bullet.xStart,
+                            yStart:bullet.yStart,
+                            x:bullet.x,
+                            y:bullet.y});
+                        bullets.kill(i);
+
+                        flagBreak=true;
+                        break;
+                    }
+                }
+                if (flagBreak==true)
+                {
+                    break;
+                    
+
+                }
+                console.log(bullet)
+            }
+}
+    }
+    function collisionPlayer(i,attr, bullet)
     {
         players[attr].energy -= bullet.DMG;
         if (players[attr].energy<=0)
@@ -665,16 +735,17 @@ function collisionPlayerBullets(player)
             players[attr].energy = players[attr].standartEnergy;
             for (var attr2 in players)
             {
-                if (players[attr2].id==bullets.bulletArr[i].author)
+                if (players[attr2].id==bullet.author)
                 {
                     players[attr2].score+=100;
             //     console.log()
                     console.log(attr2, players[attr2].score)
+                    // bullets.kill(i);
                 }
             }
         }
-        bullets.kill(i);
-        if (bullet.type='gan')
+        // 
+        //if (bullet.type=='gan')
         {
             io.sockets.emit('newBurst',{x:bullet.x,y:bullet.y});
         }
@@ -762,6 +833,9 @@ setInterval(function() {
             let bullet = {
                 x: bullets.bulletArr[i].x,
                 y: bullets.bulletArr[i].y,
+                xStart: bullets.bulletArr[i].xStart,
+                yStart: bullets.bulletArr[i].yStart,
+                type:bullets.bulletArr[i].type,
                 being: bullets.bulletArr[i].being,
             }
             bulletsTrue.push(bullet);
