@@ -9,7 +9,7 @@ var app = express();
 var server = http.Server(app);
 var io = socketIO(server);
 var countId = 0;
-var quantityBot = 8;
+var quantityBot = 2;
 var quantityBullet = 100;
 var quantityWall = 100;
 var pi = 3.1415926;
@@ -171,7 +171,7 @@ var Bullets = function () {
             let wall = walls[i];
             for (let j = 0; j < this.bulletArr.length;j++)
             {
-                bullet = this.bulletArr[j];
+                let bullet = this.bulletArr[j];
                 if (bullet.being==true )
                 if (bullet.x>wall.x && bullet.x<wall.x+wall.width &&
                     bullet.y>wall.y && bullet.y<wall.y+wall.height)
@@ -206,7 +206,7 @@ var Bullets = function () {
         }
         for (let i = 0; i < this.bulletArr.length;i++)
         {
-            bullet = this.bulletArr[i];
+            let bullet = this.bulletArr[i];
             if (this.bullet.being==true)
             if (bullet.x>screenWidth || bullet.y>screenHeight ||  bullet.x<0 || bullet.y<0   )
             {
@@ -298,6 +298,8 @@ var Player = function(type='Player'){
     this.y1 = 0;
     this.color = '';
     this.timeAttack = 0;
+    this.energyLaser=0;
+    this.chargeLaser=false;
     this.angle = 0;
     this.takeAim = false;
     this.camera = {},
@@ -450,24 +452,74 @@ io.on('connection', function(socket) {
         if (data.down) {
             dy += player.speed;
         }
+        if (data.left || data.up || data.right || data.down)
+        {
+            for (var attr in players)
+            {
+                if (players[attr].id==data.id)
+                {
+                    players[attr].chargeLaser=false;
+                    players[attr].energyLaser = 0;
+                }
+            }
+        }
         if (data.laser)
         {
             for (var attr in players)
             {
                 if (players[attr].id==data.id)
                 {
-                    let accuracy = players[attr].accuracy;
-                    let DMG = players[attr].damage;
-                    //var timeAttack = players[attr].timeAttack;
-                    //var delayAttack= players[attr].delayAttack;
-                    let author=players[attr].id;
-                    bullets.shot(data.x,data.y,
-                                data.angle+accuracy-randomInteger(0,accuracy*2),
-                                    DMG, author,'laser');
-                    console.log("laser");
+                    mult=2;
+                    if (players[attr].energyLaser<50  && players[attr].energy>50)
+                    {
+                        players[attr].energyLaser+=(flowEnergy * mult) / (1000 / timeIter);
+                        players[attr].energy-=(flowEnergy * mult) / (1000 / timeIter);
+                        players[attr].chargeLaser=true;
+                    }
+                    else if (players[attr].energyLaser>10)
+                    {
+                        laserAttack(attr);
+                        // let accuracy = players[attr].accuracy;
+                        // let DMG = players[attr].damage * players[attr].energyLaser / 10;
+                        // //var timeAttack = players[attr].timeAttack;
+                        // //var delayAttack= players[attr].delayAttack;
+                        // let author=players[attr].id;
+                        // bullets.shot(data.x,data.y,
+                        //             data.angle/*+accuracy-randomInteger(0,accuracy*2)*/,
+                        //                 DMG, author,'laser');
+                        // players[attr].energyLaser = 0;
+                        // players[attr].chargeLaser=false;
+                        // console.log("laser");
+                    }
+
                 }
             }
 
+        }
+        for (var attr in players)
+            {
+                if (players[attr].id==data.id)
+                {
+                    if (data.laser == false && players[attr].chargeLaser==true)
+                    {
+                        laserAttack(attr);
+                    }
+                }
+            }
+        function laserAttack(attr)
+        {
+ 
+            let accuracy = players[attr].accuracy;
+            let DMG = players[attr].damage * players[attr].energyLaser / 10;
+            //var timeAttack = players[attr].timeAttack;
+            //var delayAttack= players[attr].delayAttack;
+            let author=players[attr].id;
+            bullets.shot(data.x,data.y,
+                        data.angle/*+accuracy-randomInteger(0,accuracy*2)*/,
+                            DMG, author,'laser');
+            players[attr].energyLaser = 0;
+            players[attr].chargeLaser=false;
+            console.log("laser");
         }
         player.x += dx;
         player.y += dy;
@@ -865,6 +917,8 @@ setInterval(function() {
                             /*  x1: players[attr2].x1,
                             y1: players[attr2].y1,*/
                             energy: players[attr2].energy,
+                            energyLaser: players[attr].energyLaser,
+                            chargeLaser: players[attr].chargeLaser,
                             standartEnergy: players[attr2].standartEnergy,
                             angle: players[attr2].angle,
                             color:players[attr2].color,

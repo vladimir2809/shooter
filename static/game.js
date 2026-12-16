@@ -323,6 +323,16 @@ function drawAll()
             // context.fillStyle= 'green';
             // context.fillRect(player.x-radius-camera.x, player.y-radius - 7-camera.y, radius*2*player.HP/player.maxHP,4);
         }
+        if (player.energyLaser>0 && movement.id==player.id && 
+            player.chargeLaser==true
+        )
+        {
+            context.font = "14px Arial"
+            context.fillStyle = 'red';
+            context.fillText(''+Math.ceil(player.energyLaser),
+                                player.x-radius-camera.x-2, 
+                                player.y-radius - 27-camera.y);    
+        }
         if (movement.id==player.id)
         {
             context.font = "18px Arial"
@@ -355,8 +365,8 @@ setInterval(function() {
     timeIter = timeNow - timeOld;
     timeOld = new Date().getTime();
     movement.timeAttack += timeIter;
-    if (keyUpDuration('KeyE',200)==true)
-    // if (checkPressKey('KeyE'))
+    // if (keyUpDuration('KeyE',200)==true)
+    if (checkPressKey('KeyE'))
     {
         movement.laser=true;
     }
