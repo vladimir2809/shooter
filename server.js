@@ -15,8 +15,8 @@ var quantityWall = 100;
 var pi = 3.1415926;
 var screenWidth = 1800;
 var screenHeight = 1600;
-var mapSize=40;
-var radius = 10;
+var mapSize=56;
+var radius = 24;
 var distAttack = 300;
 var timeIter = 0;
 var flowEnergy=10;
@@ -281,7 +281,8 @@ var Player = function(type='Player'){
     this.being = true;
     this.type = type;
     this.standartEnergy = opt.standartEnergy;
-    this.energy = opt.standartEnergy;  
+    this.energy = opt.standartEnergy; 
+    this.vector = 1; 
     this.speed = opt.speed; 
     this.speedStandart=opt.speed;
     this.damage = opt.damage;
@@ -436,21 +437,25 @@ io.on('connection', function(socket) {
         
     })
     socket.on('movement', function(data) {
-        var player = players[socket.id] || {};
+        let player = players[socket.id] || {};
         let dx = 0;
         let dy = 0;
         let speed = 3;
         if (data.left) {
-          dx -= player.speed;
+            dx -= player.speed;
+            players[socket.id].vector=4;  
         }
-        if (data.up) {
-          dy -= player.speed;
+        else if (data.up) {
+            dy -= player.speed;
+            players[socket.id].vector=1;
         }
-        if (data.right) {
-          dx += player.speed;
+        else if (data.right) {
+            dx += player.speed;
+            players[socket.id].vector=2;
         }
-        if (data.down) {
+        else if (data.down) {
             dy += player.speed;
+            players[socket.id].vector=3;
         }
         if (data.left || data.up || data.right || data.down)
         {
@@ -607,6 +612,7 @@ function playerBotInit(quantity)
         player = new Player();
         player.id = countId;
         player.type = 'Bot';
+        player.typePower='easy'
         player.standartEnergy = 100;
         player.energy = player.standartEnergy;
         let coordXY = calcNewCoordinates();
@@ -912,6 +918,7 @@ setInterval(function() {
                             being: players[attr2].being,
                             id: players[attr2].id,
                             type: players[attr2].type,
+                            vector: players[attr2].vector,
                             x: players[attr2].x,
                             y: players[attr2].y,
                             /*  x1: players[attr2].x1,

@@ -24,6 +24,14 @@ var upgrWin = null;
 var laserTimer=0;
 var laserBulletNum=null;
 var bulletLaser=null;
+var sprite={
+    name: '',
+    x: 0,
+    y: 0,
+    w: 0,
+    h: 0,
+}
+var spritesPanzer=[];
 socket.on('message', function(data) {
     console.log(data);
 });
@@ -127,10 +135,15 @@ var Bullets = function () {
 }
 var imageArr = new Map();
 var imageLoad = false;
-var nameImageArr = ['Explosion','star'];
+var nameImageArr = ['Explosion','star','tanks'];
 var countLoadImage = 0;
 var radius = 10;
 var camera = new Camera();
+for (let i=1;i<=16;i++) //////////////////// count do 10
+{
+    if (i<10)nameImageArr.push('tanks-0'+i); else nameImageArr.push('tanks-'+i);
+}
+console.log(nameImageArr);
 function loadImageArr()// загрузить массив изображений
 {
     // заполняем массив изображений именами
@@ -159,7 +172,27 @@ function loadImageArr()// загрузить массив изображений
                    
              }
      }  
+   
+     calcSpritesPanzers();
+     //alert(JSON.stringify(spritesPanzer));
+     console.log(spritesPanzer);
    // console.log(imageArr);
+}
+function calcSpritesPanzers()
+{
+let metrix=512;
+for (let i=0;i<4;i++)
+{
+    for (let j=0;j<4;j++)
+    {
+        let newSprite=JSON.parse(JSON.stringify(sprite));
+        newSprite.x=j * (metrix/4);
+        newSprite.y=i * (metrix/4);
+        newSprite.w=newSprite.h=metrix/4;
+        spritesPanzer.push(newSprite);
+        
+    }
+}
 }
 function updateSize()// изменить размер изображений для адаптивность, вызавается при изменении размеров экрана
 {
@@ -296,6 +329,8 @@ function drawAll()
         context.arc(player.x-camera.x, player.y-camera.y, radius, 0, 2 * Math.PI);
         context.fill();
         context.stroke();
+
+        drawPanzer(player);
      
     }
     bullets.drawBullets(context);
@@ -313,11 +348,23 @@ function drawAll()
         var player = players[id];
         if (player.energy>0)
         {
-            context.font = "14px Arial"
-            context.fillStyle = 'blue';
-            context.fillText(''+Math.ceil(player.energy),
-                                player.x-radius-camera.x-2, 
-                                player.y-radius - 7-camera.y);
+            drawNums(Math.ceil(player.energy),
+                        player.x-radius-camera.x,
+                        player.y-radius - 19-camera.y);
+            // context.font = "14px Arial"
+            // context.fillStyle = 'blue';
+            // let ofsX=0;
+            // if (Math.ceil(player.energy) == 100)
+            // {
+            //     ofsX=3;
+            // }
+            // else if(Math.ceil(player.energy) < 100)
+            // {
+            //     ofsX=-2;
+            // }
+            // context.fillText(''+Math.ceil(player.energy),
+            //                     player.x-radius-camera.x-ofsX, 
+            //                     player.y-radius - 17-camera.y);
             // context.fillStyle= 'red';
             // context.fillRect(player.x-radius-camera.x, player.y-radius - 7-camera.y, radius*2,4);
             // context.fillStyle= 'green';
@@ -327,11 +374,14 @@ function drawAll()
             player.chargeLaser==true
         )
         {
-            context.font = "14px Arial"
-            context.fillStyle = 'red';
-            context.fillText(''+Math.ceil(player.energyLaser),
-                                player.x-radius-camera.x-2, 
-                                player.y-radius - 27-camera.y);    
+            drawNums(Math.ceil(player.energyLaser),
+                        player.x-radius-camera.x,
+                        player.y-radius - 29-camera.y, 'red');
+            // context.font = "14px Arial"
+            // context.fillStyle = 'red';
+            // context.fillText(''+Math.ceil(player.energyLaser),
+            //                     player.x-radius-camera.x-2, 
+            //                     player.y-radius - 27-camera.y);    
         }
         if (movement.id==player.id)
         {
@@ -344,8 +394,83 @@ function drawAll()
             context.fillText('nextLevel '+player.scoreNextLevel,30, 530);
         }
     }
+    // for (let i=1;i<9;i++)
+    // {
+    //     context.drawImage(imageArr.get('tanks-0'+i), i*64, 1, 64,64);
+    // }
     upgrWin.draw(context);
 
+}
+function drawNums(value, x, y,color='blue')
+{
+    context.font = "14px Arial"
+    context.fillStyle = color;
+    let ofsX=0;
+    if (value == 100)
+    {
+        ofsX=3;
+    }
+    else if(value < 100)
+    {
+        ofsX=-2;
+    }
+    context.fillText(''+value, x-ofsX, y);
+}
+function drawPanzer(player)
+{
+    let x=0;
+    let y=0;
+    let offsetY=0;
+    let offsetX=0;
+    let num=0;
+    let nameBody=null;
+    let nameTower=null;
+    x=spritesPanzer[num].x;
+    y=spritesPanzer[num].y;
+    if (player.type=='Player')
+    {
+        nameBody='tanks-11';
+        nameTower='tanks-12';    
+    }
+    else if (player.type=='Bot')
+    {
+        nameBody='tanks-05';
+        nameTower='tanks-06';    
+    }
+    
+
+// Пример: поворот танка/спрайта на 45 градусов
+    // let angle =0.1;//= (45 * Math.PI) / 180;
+    let angle=player.angle;
+    let angleBody=360;
+    switch (player.vector)
+    {
+        case 1: angleBody=180; break;
+        case 2: angleBody=270; break;
+        case 3: angleBody=360; break;
+        case 4: angleBody=90; break;
+    }
+    console.log(player.vector)
+    drawRotatedSprite(context, imageArr.get(nameBody),
+                    player.x-camera.x+offsetX, 
+                    player.y-camera.y+offsetY, 128, 128, angleBody);
+    drawRotatedSprite(context, imageArr.get(nameTower),
+                    player.x-camera.x+offsetX, 
+                    player.y-camera.y+offsetY, 128, 128, angle);
+    // context.drawImage(imageArr.get('tanks'), x, y,
+    //                                     spritesPanzer[num].w, spritesPanzer[num].h, 
+    //                                     player.x-camera.x+offsetX,
+    //                                     player.y-camera.y+offsetY, 64,64);
+    function drawRotatedSprite(context, image, x, y, width, height, angle) {
+        context.save();
+        // Переносим центр координат в центр спрайта
+        context.translate(x, y);
+        context.rotate(angle*pi/180);
+        context.scale(0.5,0.5);
+        // Рисуем со смещением на половину размера, чтобы вращение шло вокруг центра
+        context.drawImage(image, -width / 2, -height / 2, width, height);
+        context.restore();
+    }
 }
 setInterval(drawAll, 16);
 
@@ -437,7 +562,7 @@ socket.on('statePlayers', function(data) {
       
     }
     players = data;
-    //console.log(data);
+    console.log(data);
 });
 document.addEventListener('keydown', function(event){
     if (upgrWin.visible==true && event.key=="Enter")
