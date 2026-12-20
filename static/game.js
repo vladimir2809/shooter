@@ -1,12 +1,12 @@
 ﻿var pi = 3.1415926;
 
-var screenWidth = 550;
-var screenHeight = 550;
+var screenWidth = 560;
+var screenHeight = 560;
 var windowWidth=document.documentElement.clientWidth;
 var windowHeight=document.documentElement.clientHeight;
 console.log (windowWidth, windowHeight)
-var canvasWidth = 550;
-var canvasHeight = 550;
+var canvasWidth = 560;
+var canvasHeight = 560;
 var canvasWidthMore = true;
 var mouseMultX = 1;
 var mouseMultY = 1;
@@ -42,8 +42,8 @@ var map = {
 function Camera(){
     this.x=0;
     this.y=0;
-    this.width=550;
-    this.height=550;
+    this.width=560;
+    this.height=560;
     this.focus = function (x, y) {
         this. x = x - this.width / 2;
         this.y = y - this.height / 2;
@@ -603,8 +603,12 @@ socket.on('stateBullets', function (data) {
     bullets.bulletArr = data;
    
 });
-socket.on('getId', function (value) {
-    movement.id = value;
+socket.on('getId', function (data) {
+    movement.id = data.id;
+    map = {
+        width: data.mw,
+        height: data.mh,
+    };
     updateSize();
     loadImageArr();
     upgrWin = new upgradeWindow();

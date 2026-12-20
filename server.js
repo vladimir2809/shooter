@@ -9,19 +9,20 @@ var app = express();
 var server = http.Server(app);
 var io = socketIO(server);
 var countId = 0;
-var quantityBot = 2;
+var quantityBot = 8;
 var quantityBullet = 100;
 var quantityWall = 100;
 var pi = 3.1415926;
-var screenWidth = 1800;
-var screenHeight = 1600;
 var mapSize=56;
+var screenWidth = mapSize*36//1800;
+var screenHeight = mapSize*32//1600;
 var radius = 24;
 var distAttack = 300;
 var timeIter = 0;
-var flowEnergy=10;
+var flowEnergy=10//10;
 var line = { x:null, y:null, x1:null, y1:null, numP:null };// линия для вычесления пересечений
 var levelScoreArr=[];
+var quantityBonus=20;
 for (let i=0;i<35;i++)
 {
     if (i<2)
@@ -38,6 +39,12 @@ for (let i=0;i<35;i++)
 {
     levelScoreArr[i] *= 100;
 }
+var map = {
+    x: 0,
+    y: 0,
+    width: screenWidth ,
+    height: screenHeight,
+};
 levelScoreArr.splice(0,2);
 levelScoreArr.splice(1,1);
 console.log('levelScoreArr',levelScoreArr);
@@ -50,6 +57,75 @@ app.get('/', function(request, response) {
     response.sendFile(path.join(__dirname, 'index.html'));
    // response.sendFile(path.join(__dirname, '/static/'));
 });
+var Bonuses =function(){
+    this.bonusArr=[];
+    this.bonus={
+        being: false,
+        x: 0,
+        y: 0,
+        width: 20,
+        height: 20,
+        type: null,
+    }
+    this.quantityBonus=quantityBonus;
+    this.timeNew = 1500//250;
+    this.countTimeNew = 0;
+    this.init=function()
+    {
+        for (let i = 0; i < this.quantityBonus;i++)
+        {
+            let bonusOne = JSON.parse(JSON.stringify(this.bonus));
+            this.bonusArr.push(bonusOne);
+           // if (i<this.quantityBonusMin)  this.new();
+        }
+        
+    }
+    this.newOne=function(type=null)
+    {
+        for (let i = 0; i < this.bonusArr.length /*this.quantityBonus*/; i++)
+        {
+            if (this.bonusArr[i].being==false)
+            {
+                let x = null;
+                let y = null;
+                let obj = {};
+                do {
+                    x = randomInteger(map.x, map.x + map.width);
+                    y = randomInteger(map.y, map.y + map.height);
+                    obj = {
+                        x:x,
+                        y:y,
+                        width: this.bonus.width,
+                        height: this.bonus.height,
+                    }
+                } while (checkCollisionArr(obj,walls.wallArr)!=-1 ||
+                        checkCollisionArr(obj,players)!=-1 ||
+                        checkCollisionArr(obj,this.bonusArr)!=-1);
+                this.bonusArr[i].being = true;
+                this.bonusArr[i].x = x;
+                this.bonusArr[i].y = y;
+                this.bonusArr[i].type = randomInteger(0, 2);
+                console.log(this.bonusArr[i]);
+                break;
+            }
+        }
+        
+    }
+    this.draw = function()
+    {
+
+    }
+    this.update = function()
+    {
+        this.countTimeNew+=timeIter;
+        //console.log(this.countTimeNew);
+        if (this.countTimeNew>=this.timeNew)
+        {
+            this.newOne();
+            this.countTimeNew = 0;
+        }
+    }
+}
 var Bullets = function () { 
    
 
@@ -88,9 +164,9 @@ var Bullets = function () {
             
             bullet.xStart=x,
             bullet.yStart=y,
-            bullet.y+=radius * 3 * Math.sin(pi*(this.bulletArr[i].angle - 90) / 180) ;
-            bullet.x+=radius * 3* Math.cos(pi * (this.bulletArr[i].angle - 90) / 180) ;
             bullet.angle = angle;
+            bullet.y+=radius * 3 * Math.sin(pi*(angle - 90) / 180) ;
+            bullet.x+=radius * 3* Math.cos(pi * (angle - 90) / 180) ;
             bullet.DMG = DMG;
             bullet.author=authorId;
             this.bulletArr[i] = bullet;
@@ -259,7 +335,7 @@ var Walls=function()
 }
 var optionPlayer = function()
 {
-    this.standartEnergy = 100;
+    this.standartEnergy = 1000;
     this.delayAttack = 1250;
     this.accuracy = 5;
     this.damage = 25;
@@ -293,10 +369,13 @@ var Player = function(type='Player'){
     this.score = 0;
     this.countUpdate=0;
     this.vector = null;
+    this.direction=1;
     this.x = 300;
     this.y = 300;
     this.x1 = 0;
     this.y1 = 0;
+    this.width=20;
+    this.height=20;
     this.color = '';
     this.timeAttack = 0;
     this.energyLaser=0;
@@ -310,7 +389,8 @@ var Player = function(type='Player'){
 var bullets = new Bullets();
 bullets.init();
 var walls = new Walls();;
-
+var bonuses=new Bonuses();
+bonuses.init();
 // Запуск сервера
 server.listen(5000, function() {
     console.log('Start server by port 5000');
@@ -361,7 +441,7 @@ io.on('connection', function(socket) {
         let coordXY = calcNewCoordinates();
         players[socket.id].x = coordXY.x;
         players[socket.id].y = coordXY.y;
-        io.to(socket.id).emit('getId', countId);
+        io.to(socket.id).emit('getId', {id: countId, mw:screenWidth, mh:screenHeight });
         io.to(socket.id).emit('walls', walls.wallArr);
         console.log(socket.id);
         countId++; 
@@ -613,7 +693,7 @@ function playerBotInit(quantity)
         player.id = countId;
         player.type = 'Bot';
         player.typePower='easy'
-        player.standartEnergy = 100;
+        player.standartEnergy = 1000;
         player.energy = player.standartEnergy;
         let coordXY = calcNewCoordinates();
         player.x = coordXY.x;
@@ -640,18 +720,21 @@ function playerBotMoving(timeIter)
             let dx = 0;
             let dy = 0;
             let ang = 0;
+            let direction=1;
             if (players[attr].takeAim==false)
             {
+                
                 switch (players[attr].vector)
                 {
-                    case 0: dy--; ang = 0; break;
-                    case 1: dx++; ang = 90;break;
-                    case 2: dy++; ang = 180;break;
-                    case 3: dx--; ang = 270;break;
+                    case 0: dy--; ang = 0;  direction=1; break;
+                    case 1: dx++; ang = 90; direction=2; break;
+                    case 2: dy++; ang = 180;direction=3; break;
+                    case 3: dx--; ang = 270;direction=4; break;
                 }
                 players[attr].x += dx;
                 players[attr].y += dy;
                 players[attr].angle = ang;
+                
             
                 if (collisionPlayerWalls(players[attr])==true || collisionPlayerToPlayer(players[attr])==true)
                 {
@@ -660,6 +743,7 @@ function playerBotMoving(timeIter)
                     players[attr].y -= dy;
                     players[attr].energy-=flowEnergy / (1000 / timeIter);
                 }
+                players[attr].direction=direction;
             }
           //  players[attr].angle = 0;
             //console.log('STEPBOT: '+players[attr].id);
@@ -699,12 +783,12 @@ function playerBotMoving(timeIter)
                 //players[attr].x1 =  20 * Math.cos(pi * (players[attr].angle - 90) / 180)+players[attr].x ;
                 if (Math.abs(players[attr].angle-angle)<1)
                 {
-                    players[attr].timeAttack += timeIter;
+                    //players[attr].timeAttack += timeIter;
                     if (players[attr].delayAttack < players[attr].timeAttack &&
                         players[attr].energy>60
                        )
                     {
-
+                        console.log('SHOT BOT ',players[attr].timeAttack)
                         players[attr].timeAttack = 0;
                         players[attr].energy-=10;
                         var accuracy = 5;
@@ -740,6 +824,7 @@ function collisionPlayerBullets(player)
             if (calcDist(player.x,player.y,bullet.x,bullet.y)<radius+2)
             {
                 collisionPlayer(i,attr, bullet);
+                bullets.kill(i);
             }
          
         }
@@ -765,7 +850,8 @@ function collisionPlayerBullets(player)
                             xStart:bullet.xStart,
                             yStart:bullet.yStart,
                             x:bullet.x,
-                            y:bullet.y});
+                            y:bullet.y
+                        });
                         bullets.kill(i);
 
                         flagBreak=true;
@@ -784,7 +870,7 @@ function collisionPlayerBullets(player)
     }
     function collisionPlayer(i,attr, bullet)
     {
-        players[attr].energy -= bullet.DMG;
+        if (bullet.being==true) players[attr].energy -= bullet.DMG;
         if (players[attr].energy<=0)
         {
             let coordXY = calcNewCoordinates();
@@ -851,13 +937,18 @@ setInterval(function() {
     timeOld = new Date().getTime();
     bullets.update();
     bullets.collisionWalls(walls.wallArr);
+    bonuses.update();
     collisionPlayerBullets();
+    for (var attr in players)
+    {
+        players[attr].timeAttack += timeIter;
+    }
     for (var attr in players)
     {
         players[attr].lineArr = calcLineArr(players[attr], 'Player', players[attr].id);
         if ( players[attr].type == 'Player')
         {
-            players[attr].timeAttack += timeIter;
+            // players[attr].timeAttack += timeIter;
             if (players[attr].score>=levelScoreArr[players[attr].level-1])
             {
                 players[attr].level++;
@@ -918,7 +1009,9 @@ setInterval(function() {
                             being: players[attr2].being,
                             id: players[attr2].id,
                             type: players[attr2].type,
-                            vector: players[attr2].vector,
+                            vector: players[attr2].type=='Bot' ? 
+                                    players[attr2].direction :
+                                    players[attr2].vector,
                             x: players[attr2].x,
                             y: players[attr2].y,
                             /*  x1: players[attr2].x1,
@@ -965,7 +1058,38 @@ function checkInCamera(camera,player)
   
 //}, 1000 / 60);
 
-
+function checkCollision(obj1,obj2)// проверка столкновений двух прямоугольных обьектов
+{
+   ////console.log(obj1.x);
+    x=obj1.x;//-dx;
+    y=obj1.y;//-dy;
+    x1=obj2.x;//-dx1;
+    y1=obj2.y;//-dy1;
+    ////console.log('x '+x+' y '+y+'  x1'+x1+'  y1'+y1+'  Dx1'+dx1+'  Dy1'+dy1);
+    if (x<x1+obj2.width && x+obj1.width>x1 &&
+        y<y1+obj2.height && y+obj1.height>y1)
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+    
+}
+function checkCollisionArr(obj,arr)// сталкновение обьекта с массивом обьектов
+{
+    for (let i=0;i<arr.length;i++)
+    {   
+        if (arr[i].being==true)
+        if (checkCollision(obj,arr[i]))
+        {
+            return i;
+            break;
+        }
+    }
+    return -1;
+}
 //функция получения случайного числа от мин да макс
 function randomInteger(min, max) {
   // получить случайное число от (min-0.5) до (max+0.5)
