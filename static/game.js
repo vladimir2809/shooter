@@ -32,6 +32,7 @@ var sprite={
     h: 0,
 }
 var spritesPanzer=[];
+var bonusArr=[];
 socket.on('message', function(data) {
     console.log(data);
 });
@@ -135,7 +136,7 @@ var Bullets = function () {
 }
 var imageArr = new Map();
 var imageLoad = false;
-var nameImageArr = ['Explosion','star','tanks'];
+var nameImageArr = ['Explosion','star','tanks','bonuses'];
 var countLoadImage = 0;
 var radius = 10;
 var camera = new Camera();
@@ -332,6 +333,19 @@ function drawAll()
 
         drawPanzer(player);
      
+    }
+    for (let i=0;i<bonusArr.length;i++)
+    {
+        // if (bonusArr[i].type==0)
+        // {
+        // }
+        let typeX=bonusArr[i].type*64;
+            context.drawImage(imageArr.get('bonuses'), 
+                    typeX, 1, 64, 64, 
+                    bonusArr[i].x-camera.x, bonusArr[i].y-camera.y,64,64)
+                // context.fillStyle = "#AAAAff";
+        // context.fillRect(bonusArr[i].x-camera.x,bonusArr[i].y-camera.y, 
+        //                 bonusArr[i].width,bonusArr[i].height   )
     }
     bullets.drawBullets(context);
     for (let i = 0; i < wallArr.length;i++)
@@ -598,6 +612,9 @@ socket.on('newLaser',function(data){
     bulletLaser=JSON.parse(JSON.stringify(data));
     // alert(2);
 });
+socket.on('newBonus',function(data){
+    bonusArr.push(data);
+})
 socket.on('stateBullets', function (data) {
    // console.log(data);
     bullets.bulletArr = data;

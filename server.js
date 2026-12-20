@@ -13,16 +13,18 @@ var quantityBot = 8;
 var quantityBullet = 100;
 var quantityWall = 100;
 var pi = 3.1415926;
-var mapSize=56;
-var screenWidth = mapSize*36//1800;
-var screenHeight = mapSize*32//1600;
+var mapSize=64;
+var widthCeils=36;
+var heightCeils=32;
+var screenWidth = mapSize*widthCeils//1800;
+var screenHeight = mapSize*heightCeils//1600;
 var radius = 24;
 var distAttack = 300;
 var timeIter = 0;
 var flowEnergy=10//10;
 var line = { x:null, y:null, x1:null, y1:null, numP:null };// линия для вычесления пересечений
 var levelScoreArr=[];
-var quantityBonus=20;
+var quantityBonus=200;
 for (let i=0;i<35;i++)
 {
     if (i<2)
@@ -63,12 +65,12 @@ var Bonuses =function(){
         being: false,
         x: 0,
         y: 0,
-        width: 20,
-        height: 20,
+        width: 64,
+        height: 64,
         type: null,
     }
     this.quantityBonus=quantityBonus;
-    this.timeNew = 1500//250;
+    this.timeNew = 50//250;
     this.countTimeNew = 0;
     this.init=function()
     {
@@ -92,6 +94,8 @@ var Bonuses =function(){
                 do {
                     x = randomInteger(map.x, map.x + map.width);
                     y = randomInteger(map.y, map.y + map.height);
+                    x=Math.floor(x / widthCeils) * widthCeils;
+                    y=Math.floor(y / heightCeils) * heightCeils;
                     obj = {
                         x:x,
                         y:y,
@@ -106,14 +110,11 @@ var Bonuses =function(){
                 this.bonusArr[i].y = y;
                 this.bonusArr[i].type = randomInteger(0, 2);
                 console.log(this.bonusArr[i]);
+                io.sockets.emit('newBonus', this.bonusArr[i])
                 break;
             }
         }
         
-    }
-    this.draw = function()
-    {
-
     }
     this.update = function()
     {
@@ -335,7 +336,7 @@ var Walls=function()
 }
 var optionPlayer = function()
 {
-    this.standartEnergy = 1000;
+    this.standartEnergy = 100;
     this.delayAttack = 1250;
     this.accuracy = 5;
     this.damage = 25;
@@ -693,7 +694,7 @@ function playerBotInit(quantity)
         player.id = countId;
         player.type = 'Bot';
         player.typePower='easy'
-        player.standartEnergy = 1000;
+        player.standartEnergy = 100;
         player.energy = player.standartEnergy;
         let coordXY = calcNewCoordinates();
         player.x = coordXY.x;
