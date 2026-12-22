@@ -94,8 +94,12 @@ var Bonuses =function(){
                 do {
                     x = randomInteger(map.x, map.x + map.width);
                     y = randomInteger(map.y, map.y + map.height);
-                    x=Math.floor(x / widthCeils) * widthCeils;
-                    y=Math.floor(y / heightCeils) * heightCeils;
+                    // x=Math.round(x / widthCeils) * widthCeils;
+                    // y=Math.round(y / heightCeils) * heightCeils;
+                    let multWidth=this.bonus.width;
+                    let multHeight=this.bonus.height;
+                    x=Math.round(x / multWidth) * multWidth;
+                    y=Math.round(y / multHeight) * multHeight;
                     obj = {
                         x:x,
                         y:y,
@@ -108,7 +112,7 @@ var Bonuses =function(){
                 this.bonusArr[i].being = true;
                 this.bonusArr[i].x = x;
                 this.bonusArr[i].y = y;
-                this.bonusArr[i].type = randomInteger(0, 2);
+                this.bonusArr[i].type = randomInteger(0, 3);
                 console.log(this.bonusArr[i]);
                 io.sockets.emit('newBonus', this.bonusArr[i])
                 break;
@@ -124,6 +128,24 @@ var Bonuses =function(){
         {
             this.newOne();
             this.countTimeNew = 0;
+        }
+        for (let i=0;i<this.bonusArr.length;i++)
+        {
+            
+            let bonus=this.bonusArr[i];    
+            for (attr in players)
+            {
+                let playerOne=players[attr];
+                // if (playerOne.x<bonus.x && playerOne.x+playerOne.width>bonus.x &&
+                //     playerOne.y<bonus.y && playerOne.y+playerOne.height>bonus.y)
+                // {   
+                //     this.bonusArr[i].being=false;
+                // }
+                if (checkCollision(bonus, playerOne)==true)
+                {
+                    this.bonusArr[i].being=false;
+                }
+            }
         }
     }
 }
@@ -991,6 +1013,26 @@ setInterval(function() {
             bulletsTrue.push(bullet);
         }
     }
+    let bonusesTrue= [];
+    for (var attr in players)
+    {
+        for (let i=0;i<bonuses.bonusArr.length;i++)
+        {
+            let bonus=bonuses.bonusArr[i];
+            if (bonus.being==true &&
+                checkInCamera(players[attr].camera,bonus)
+            )
+            {
+
+                let bonusOne={
+                    x:bonus.x,
+                    y:bonus.y,
+                    type: bonus.type,
+                }
+                bonusesTrue.push(bonusOne);
+            }
+}
+    }
     let playersTrue = [];
     //for (let i = 0; io.sockets.length;i++)
     {    
@@ -1040,15 +1082,20 @@ setInterval(function() {
         }
     }
     io.sockets.emit('stateBullets', bulletsTrue);
+    io.sockets.emit('stateBonuses', bonusesTrue);
 
   
   //  io.sockets.emit('statePlayers', playersTrue);
     //timeOld = new Date().getTime();
 }, 1000 / 60);
-function checkInCamera(camera,player) 
+function checkInCamera(camera,obj) 
 {
-    if (camera.x<player.x && camera.x+camera.width>player.x &&
-        camera.y<player.y && camera.y+camera.height>player.y)
+    camera.x-=mapSize;
+    camera.y-=mapSize;
+    camera.width+=mapSize;
+    camera.height+=mapSize;
+    if (camera.x<obj.x && camera.x+camera.width>obj.x &&
+        camera.y<obj.y && camera.y+camera.height>obj.y)
     {
         return true;
     }

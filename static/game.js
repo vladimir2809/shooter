@@ -612,8 +612,12 @@ socket.on('newLaser',function(data){
     bulletLaser=JSON.parse(JSON.stringify(data));
     // alert(2);
 });
-socket.on('newBonus',function(data){
-    bonusArr.push(data);
+socket.on('stateBonuses',function(data){
+    // for (let i=0;i<data.length;i++)
+    // {
+    //     bonusArr.push(data[i]);
+    // }
+    bonusArr=data;
 })
 socket.on('stateBullets', function (data) {
    // console.log(data);
