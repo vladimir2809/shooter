@@ -31,6 +31,7 @@ var sprite={
     w: 0,
     h: 0,
 }
+var labelGunXY={x:435,y:40};
 var spritesPanzer=[];
 var bonusArr=[];
 socket.on('message', function(data) {
@@ -131,12 +132,12 @@ var Bullets = function () {
             laserTimer-=timeIter;
 
         }
-        console.log(laserTimer)
+        //console.log(laserTimer)
     }
 }
 var imageArr = new Map();
 var imageLoad = false;
-var nameImageArr = ['Explosion','star','tanks','bonuses'];
+var nameImageArr = ['Explosion','star','tanks','bonuses', 'gunIcon'];
 var countLoadImage = 0;
 var radius = 10;
 var camera = new Camera();
@@ -413,7 +414,33 @@ function drawAll()
     //     context.drawImage(imageArr.get('tanks-0'+i), i*64, 1, 64,64);
     // }
     upgrWin.draw(context);
-
+    drawIconGun(0);
+    context.font = "18px Arial"
+    context.fillStyle = 'red';
+    context.fillText(''+player.countWhizzbang,labelGunXY.x+30, labelGunXY.y+32);
+    labelGunXY.x += 65;
+    drawIconGun(2);
+    context.fillStyle = 'red';
+    context.fillText(''+player.countLaserAttack,labelGunXY.x+30, labelGunXY.y+32);
+    labelGunXY.x -= 65;   
+}
+function drawIconGun(numGun)
+{
+    if(!context || !imageArr.get('gunIcon')) return;
+    context.save();
+    //context.scale(scale,scale);
+    context.drawImage(imageArr.get('gunIcon'),1+30*numGun,1,30,30,
+                labelGunXY.x,labelGunXY.y,30,30);
+    context.restore();
+    context.fillStyle="#FF0000";
+    context.fillRect(labelGunXY.x,labelGunXY.y+30,30,4);
+    context.fillStyle="#00FF00";
+    // rectWidth=panzerArr[numPanzer].countAttack<maxPanzerTimeAttack(numPanzer)?
+    //         panzerArr[numPanzer].countAttack/maxPanzerTimeAttack(numPanzer)*30:
+    //         30;
+    rectWidth=movement.timeAttack<movement.delayAttack ?
+                movement.timeAttack/movement.delayAttack * 30 : 30;
+    context.fillRect(labelGunXY.x,labelGunXY.y+30,rectWidth,4);
 }
 function drawNums(value, x, y,color='blue')
 {
@@ -464,7 +491,7 @@ function drawPanzer(player)
         case 3: angleBody=360; break;
         case 4: angleBody=90; break;
     }
-    console.log(player.vector)
+    // console.log(player.vector)
     drawRotatedSprite(context, imageArr.get(nameBody),
                     player.x-camera.x+offsetX, 
                     player.y-camera.y+offsetY, 128, 128, angleBody);
@@ -576,7 +603,7 @@ socket.on('statePlayers', function(data) {
       
     }
     players = data;
-    console.log(data);
+  //  console.log(data);
 });
 document.addEventListener('keydown', function(event){
     if (upgrWin.visible==true && event.key=="Enter")

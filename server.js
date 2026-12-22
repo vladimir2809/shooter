@@ -141,7 +141,14 @@ var Bonuses =function(){
                 // {   
                 //     this.bonusArr[i].being=false;
                 // }
-                if (checkCollision(bonus, playerOne)==true)
+                let objPlayer={
+                    x: playerOne.x-20,
+                    y: playerOne.y-20,
+                    width: playerOne.width,
+                    height: playerOne.height,
+                    
+                }
+                if (checkCollision(bonus, objPlayer)==true)
                 {
                     this.bonusArr[i].being=false;
                 }
@@ -387,6 +394,9 @@ var Player = function(type='Player'){
     this.damage = opt.damage;
     this.delayAttack = opt.delayAttack; 
     this.accuracy = opt.accuracy;
+    this.maxWhizzbang=30;
+    this.countLaserAttack=3;
+    this.countWhizzbang = this.maxWhizzbang;
     this.levelParam = playerLevelParam;
     this.level=1;
     this.score = 0;
@@ -397,8 +407,8 @@ var Player = function(type='Player'){
     this.y = 300;
     this.x1 = 0;
     this.y1 = 0;
-    this.width=20;
-    this.height=20;
+    this.width=40;
+    this.height=40;
     this.color = '';
     this.timeAttack = 0;
     this.energyLaser=0;
@@ -625,6 +635,7 @@ io.on('connection', function(socket) {
             bullets.shot(data.x,data.y,
                         data.angle/*+accuracy-randomInteger(0,accuracy*2)*/,
                             DMG, author,'laser');
+            players[attr].countLaserAttack--;
             players[attr].energyLaser = 0;
             players[attr].chargeLaser=false;
             console.log("laser");
@@ -666,6 +677,7 @@ io.on('connection', function(socket) {
                             DMG, author);
                     players[attr].timeAttack = 0;
                     players[attr].energy-=10;
+                    players[attr].countWhizzbang--;
                             //  console.log('shot');
                 }
                 break;
@@ -1064,6 +1076,8 @@ setInterval(function() {
                             chargeLaser: players[attr].chargeLaser,
                             standartEnergy: players[attr2].standartEnergy,
                             angle: players[attr2].angle,
+                            countWhizzbang: players[attr2].countWhizzbang,
+                            countLaserAttack: players[attr2].countLaserAttack,
                             color:players[attr2].color,
                             delayAttack:players[attr2].delayAttack,
                             score: players[attr2].score,
