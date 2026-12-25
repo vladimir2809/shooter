@@ -148,8 +148,27 @@ var Bonuses =function(){
                     height: playerOne.height,
                     
                 }
-                if (checkCollision(bonus, objPlayer)==true)
+                if (this.bonusArr[i].being==true && 
+                    checkCollision(bonus, objPlayer)==true)
                 {
+                    if (playerOne.type=='Player')
+                    {
+                        switch (this.bonusArr[i].type)
+                        {
+                            case 0: players[attr].countWhizzbang+=10; break;
+                            case 1: players[attr].energy+=15; break;
+                            case 2: players[attr].score+=10; break;
+                            case 3: players[attr].countLaserAttack+=1; break;
+                        }
+                        if (players[attr].countWhizzbang>99)
+                        {
+                            players[attr].countWhizzbang=99;
+                        }
+                        if (players[attr].countLaserAttack>99)
+                        {
+                            players[attr].countLaserAttack=99;
+                        }
+                    }
                     this.bonusArr[i].being=false;
                 }
             }
@@ -394,7 +413,7 @@ var Player = function(type='Player'){
     this.damage = opt.damage;
     this.delayAttack = opt.delayAttack; 
     this.accuracy = opt.accuracy;
-    this.maxWhizzbang=30;
+    this.maxWhizzbang=99;
     this.countLaserAttack=3;
     this.countWhizzbang = this.maxWhizzbang;
     this.levelParam = playerLevelParam;
@@ -585,7 +604,7 @@ io.on('connection', function(socket) {
         {
             for (var attr in players)
             {
-                if (players[attr].id==data.id)
+                if (players[attr].id==data.id && players[attr].countLaserAttack>0)
                 {
                     mult=2;
                     if (players[attr].energyLaser<50  && players[attr].energy>50)
@@ -669,7 +688,9 @@ io.on('connection', function(socket) {
                 //break;
             
         
-                if (delayAttack <= timeAttack && players[attr].energy>60)
+                if (delayAttack <= timeAttack && players[attr].energy>60 &&
+                    players[attr].countWhizzbang>0
+                )
                 {
 
                     bullets.shot(data.x,data.y,
@@ -983,7 +1004,7 @@ setInterval(function() {
         players[attr].lineArr = calcLineArr(players[attr], 'Player', players[attr].id);
         if ( players[attr].type == 'Player')
         {
-            // players[attr].timeAttack += timeIter;
+  
             if (players[attr].score>=levelScoreArr[players[attr].level-1])
             {
                 players[attr].level++;

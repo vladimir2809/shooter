@@ -419,12 +419,12 @@ function drawAll()
     context.fillStyle = 'red';
     context.fillText(''+player.countWhizzbang,labelGunXY.x+30, labelGunXY.y+32);
     labelGunXY.x += 65;
-    drawIconGun(2);
+    drawIconGun(2, false);
     context.fillStyle = 'red';
     context.fillText(''+player.countLaserAttack,labelGunXY.x+30, labelGunXY.y+32);
     labelGunXY.x -= 65;   
 }
-function drawIconGun(numGun)
+function drawIconGun(numGun, rectVis=true)
 {
     if(!context || !imageArr.get('gunIcon')) return;
     context.save();
@@ -432,15 +432,16 @@ function drawIconGun(numGun)
     context.drawImage(imageArr.get('gunIcon'),1+30*numGun,1,30,30,
                 labelGunXY.x,labelGunXY.y,30,30);
     context.restore();
-    context.fillStyle="#FF0000";
-    context.fillRect(labelGunXY.x,labelGunXY.y+30,30,4);
-    context.fillStyle="#00FF00";
-    // rectWidth=panzerArr[numPanzer].countAttack<maxPanzerTimeAttack(numPanzer)?
-    //         panzerArr[numPanzer].countAttack/maxPanzerTimeAttack(numPanzer)*30:
-    //         30;
-    rectWidth=movement.timeAttack<movement.delayAttack ?
-                movement.timeAttack/movement.delayAttack * 30 : 30;
-    context.fillRect(labelGunXY.x,labelGunXY.y+30,rectWidth,4);
+ 
+    if (rectVis==true)
+    {  
+        context.fillStyle="#FF0000";
+        context.fillRect(labelGunXY.x,labelGunXY.y+30,30,4);
+        context.fillStyle="#00FF00";
+        rectWidth=movement.timeAttack<movement.delayAttack ?
+        movement.timeAttack/movement.delayAttack * 30 : 30;
+        context.fillRect(labelGunXY.x,labelGunXY.y+30,rectWidth,4);
+    }
 }
 function drawNums(value, x, y,color='blue')
 {
