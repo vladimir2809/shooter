@@ -177,7 +177,7 @@ var Bonuses =function(){
 }
 var Bullets = function () { 
    
-
+    this.speed = 20 * 3;
     this.bullet = {
         being:false,
         type: null,
@@ -188,8 +188,9 @@ var Bullets = function () {
         angle:null,
         dist: 0,
         DMG:null,
+        speed: 20 *3,
     }
-    this.speed = 20; 
+    
     this.bulletArr = [];
     this.init=function()
     {
@@ -214,8 +215,9 @@ var Bullets = function () {
             bullet.xStart=x,
             bullet.yStart=y,
             bullet.angle = angle;
-            bullet.y+=radius * 3 * Math.sin(pi*(angle - 90) / 180) ;
-            bullet.x+=radius * 3* Math.cos(pi * (angle - 90) / 180) ;
+            let mult = type=='gan' ? 0.5 : 1;
+            bullet.y+=radius * mult * Math.sin(pi*(angle - 90) / 180) ;
+            bullet.x+=radius * mult * Math.cos(pi * (angle - 90) / 180) ;
             bullet.DMG = DMG;
             bullet.author=authorId;
             this.bulletArr[i] = bullet;
@@ -388,7 +390,7 @@ var optionPlayer = function()
     this.delayAttack = 1250;
     this.accuracy = 5;
     this.damage = 25;
-    this.speed = 2;
+    this.speed = 2 * 3;
 
 }
 var playerLevelParam={
@@ -875,13 +877,33 @@ function collisionPlayerBullets(player)
         for (let i = 0; i < bullets.bulletArr.length;i++)
         {
             let bullet = bullets.bulletArr[i];
-            if (bullet.being==true)
-            if (bullet.type=='gan')
-            if (calcDist(player.x,player.y,bullet.x,bullet.y)<radius+2)
+            if (bullet.being==true && bullet.type=='gan')
             {
-                collisionPlayer(i,attr, bullet);
-                bullets.kill(i);
-            }
+                // bullet.x-50;
+                // bullet.y-50;
+                bullet.y -= bullet.speed* Math.sin(pi*(bullet.angle - 90) / 180) ;
+                bullet.x -= bullet.speed* Math.cos(pi * (bullet.angle - 90) / 180) ;
+
+                for (let j=0;j<100; j++)
+                {
+                    let dx = 0;
+                    let dy = 0;
+                    dy = bullet.speed / 100 * Math.sin(pi*(bullet.angle - 90) / 180) ;
+                    dx = bullet.speed / 100 * Math.cos(pi * (bullet.angle - 90) / 180) ;
+                    bullet.x += dx;
+                    bullet.y += dy;
+                    // bullet.dist += Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (calcDist(player.x,player.y,bullet.x,bullet.y)<radius+2)
+                    {
+                        collisionPlayer(i,attr, bullet);
+                        bullets.kill(i);
+                        break;
+                    }
+                }
+                // bullets.bulletArr[i]=bullet;
+
+            }   
          
         }
     }
@@ -1122,7 +1144,7 @@ setInterval(function() {
   
   //  io.sockets.emit('statePlayers', playersTrue);
     //timeOld = new Date().getTime();
-}, 1000 / 60);
+}, 1000 / 20);
 function checkInCamera(camera,obj) 
 {
     camera.x-=mapSize;

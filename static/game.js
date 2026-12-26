@@ -560,7 +560,7 @@ setInterval(function() {
    // console.log(camera);
     movement.camera = camera;
   socket.emit('movement', movement);
-}, 1000 / 60);
+}, 1000 / 20);
 var canvas = document.getElementById('canvas');
 canvas.width = canvasWidth;
 canvas.height = canvasHeight;
