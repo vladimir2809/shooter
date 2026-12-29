@@ -137,7 +137,7 @@ var Bullets = function () {
 }
 var imageArr = new Map();
 var imageLoad = false;
-var nameImageArr = ['Explosion','star','tanks','bonuses', 'gunIcon'];
+var nameImageArr = ['Explosion','star','tanks','bonuses', 'gunIcon','spritesAtlas'];
 var countLoadImage = 0;
 var radius = 10;
 var camera = new Camera();
@@ -315,22 +315,23 @@ function drawAll()
 {
     
     context.clearRect(0, 0, 800, 600);
-    
+    context.fillStyle='#F5F5DC';
+    context.fillRect(0, 0, 800, 600)
     for (var id in players) 
     {
         var player = players[id];
     
-        context.beginPath();
-        context.strokeStyle ="#000000"
-        context.moveTo(player.x-camera.x,player.y-camera.y); //передвигаем перо
-        context.lineTo(player.x1-camera.x, player.y1-camera.y); //рисуем линию
-        context.stroke();
+        // context.beginPath();
+        // context.strokeStyle ="#000000"
+        // context.moveTo(player.x-camera.x,player.y-camera.y); //передвигаем перо
+        // context.lineTo(player.x1-camera.x, player.y1-camera.y); //рисуем линию
+        // context.stroke();
 
-        context.beginPath();
-        context.fillStyle = player.color;
-        context.arc(player.x-camera.x, player.y-camera.y, radius, 0, 2 * Math.PI);
-        context.fill();
-        context.stroke();
+        // context.beginPath();
+        // context.fillStyle = player.color;
+        // context.arc(player.x-camera.x, player.y-camera.y, radius, 0, 2 * Math.PI);
+        // context.fill();
+        // context.stroke();
 
         drawPanzer(player);
      
@@ -351,8 +352,10 @@ function drawAll()
     bullets.drawBullets(context);
     for (let i = 0; i < wallArr.length;i++)
     {
-        context.fillStyle = "#AAAAAA";
-        context.fillRect(wallArr[i].x-camera.x,wallArr[i].y-camera.y,wallArr[i].width,wallArr[i].height);
+        // context.fillStyle = "#AAAAAA";
+        // context.fillRect(wallArr[i].x-camera.x,wallArr[i].y-camera.y,wallArr[i].width,wallArr[i].height);
+        context.drawImage(imageArr.get("spritesAtlas"), 384, 128, 128, 128,
+                            wallArr[i].x-camera.x,wallArr[i].y-camera.y, 64, 64)
     }
     for (let i = 0; i < burstArr.length;i++)
     {
@@ -493,6 +496,11 @@ function drawPanzer(player)
         case 4: angleBody=90; break;
     }
     // console.log(player.vector)
+    if (player.id==movement.id)
+    {
+        player.x = player.x - (player.bufferXY.x-player.x) * (timeIter/50);
+        player.y = player.y - (player.bufferXY.y-player.y) * (timeIter/50);
+    }
     drawRotatedSprite(context, imageArr.get(nameBody),
                     player.x-camera.x+offsetX, 
                     player.y-camera.y+offsetY, 128, 128, angleBody);
@@ -514,7 +522,7 @@ function drawPanzer(player)
         context.restore();
     }
 }
-setInterval(drawAll, 16);
+// setInterval(drawAll, 16);
 
 document.addEventListener('mousemove', function (event) {
     mouseX = event.x;
@@ -557,16 +565,24 @@ setInterval(function() {
                                                     (mouseY - mouseOffsetY) / mouseMultY,
                                                     mouseLeftPress);
     //)
-   // console.log(camera);
+    // console.log(camera);
+
+
+    movement.x=movement.x + (bufferXY.x1 - movement.x ) * (timeIter/50);
+    movement.y=movement.y + (bufferXY.y1- movement.y ) * (timeIter/50);
+    camera.focus(movement.x,movement.y);
+    
     movement.camera = camera;
+    drawAll();
   socket.emit('movement', movement);
-}, 1000 / 20);
+}, 1000 / 60);
 var canvas = document.getElementById('canvas');
 canvas.width = canvasWidth;
 canvas.height = canvasHeight;
 var context = canvas.getContext('2d');
 let y1 = null;
 let x1 = null;
+var bufferXY={x:null, y: null, x1:null, y1: null}
 socket.on('statePlayers', function(data) {
     //context.clearRect(0, 0, 800, 600);
     //context.fillStyle = 'green';
@@ -575,8 +591,12 @@ socket.on('statePlayers', function(data) {
         var player = data[id];
         if (movement.id==player.id)
         {
-            movement.x = player.x;
-            movement.y = player.y;  
+          
+            bufferXY.x= player.bufferXY.x;
+            bufferXY.y= player.bufferXY.y;
+            bufferXY.x1=player.x;
+            bufferXY.y1=player.y;
+           
             movement.angle = angleIm((movement.x+radius / 2-camera.x) /** mouseMultX*/, 
                                         (movement.y+radius / 2-camera.y) /*** mouseMultY*/, 
                                         (mouseX - mouseOffsetX) / mouseMultX,
@@ -588,7 +608,7 @@ socket.on('statePlayers', function(data) {
         
         data[id].y1 = 25 * Math.sin(pi * (player.angle - 90) / 180) + player.y;
         data[id].x1 = 25 * Math.cos(pi * (player.angle - 90) / 180) + player.x;
-        camera.focus(movement.x,movement.y);
+        // camera.focus(movement.x,movement.y);
         //context.beginPath();
         //context.strokeStyle ="#000000"
         //context.moveTo(player.x,player.y); //передвигаем перо

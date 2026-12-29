@@ -177,7 +177,7 @@ var Bonuses =function(){
 }
 var Bullets = function () { 
    
-    this.speed = 20 * 3;
+    this.speed = 12 * 3;
     this.bullet = {
         being:false,
         type: null,
@@ -188,7 +188,7 @@ var Bullets = function () {
         angle:null,
         dist: 0,
         DMG:null,
-        speed: 20 *3,
+        speed: 12*3,
     }
     
     this.bulletArr = [];
@@ -215,7 +215,7 @@ var Bullets = function () {
             bullet.xStart=x,
             bullet.yStart=y,
             bullet.angle = angle;
-            let mult = type=='gan' ? 0.5 : 1;
+            let mult = type=='gan' ? 0.2 : 1;
             bullet.y+=radius * mult * Math.sin(pi*(angle - 90) / 180) ;
             bullet.x+=radius * mult * Math.cos(pi * (angle - 90) / 180) ;
             bullet.DMG = DMG;
@@ -390,7 +390,7 @@ var optionPlayer = function()
     this.delayAttack = 1250;
     this.accuracy = 5;
     this.damage = 25;
-    this.speed = 2 * 3;
+    this.speed = 2.5; //* 3;
 
 }
 var playerLevelParam={
@@ -438,6 +438,7 @@ var Player = function(type='Player'){
     this.takeAim = false;
     this.camera = {},
     this.lineArr = [];
+    this.bufferXY={x:0, y: 0, x1:0, y1: 0}
 }
 // 64 bit * (16 + 5*4)=36 param * 8 bot * 60 fps 
 var bullets = new Bullets();
@@ -480,7 +481,9 @@ io.on('connection', function(socket) {
         player.angle = 0;
         player.accuracy = player.accuracy;
         player.delayAttack = player.delayAttack;
+        
         players[socket.id] = player;
+        
         //players[socket.id] = {
         //    id: countId,
         //    standartEnergy:100,
@@ -495,6 +498,8 @@ io.on('connection', function(socket) {
         let coordXY = calcNewCoordinates();
         players[socket.id].x = coordXY.x;
         players[socket.id].y = coordXY.y;
+        players[socket.id].bufferXY.x=coordXY.x;
+        players[socket.id].bufferXY.y=coordXY.y;
         io.to(socket.id).emit('getId', {id: countId, mw:screenWidth, mh:screenHeight });
         io.to(socket.id).emit('walls', walls.wallArr);
         console.log(socket.id);
@@ -661,6 +666,8 @@ io.on('connection', function(socket) {
             players[attr].chargeLaser=false;
             console.log("laser");
         }
+        player.bufferXY.x=player.x;
+        player.bufferXY.y=player.y;
         player.x += dx;
         player.y += dy;
         if (collisionPlayerWalls(player)==true || collisionPlayerToPlayer(player)==true)
@@ -671,7 +678,7 @@ io.on('connection', function(socket) {
         if (dx!=0 || dy!=0)
         {
             
-            player.energy-=flowEnergy / (1000 / timeIter);
+            player.energy-=(flowEnergy/3) / (1000 / timeIter);
         }
         player.angle = data.angle;
         player.camera = data.camera;
@@ -1086,7 +1093,7 @@ setInterval(function() {
                 }
                 bonusesTrue.push(bonusOne);
             }
-}
+        }
     }
     let playersTrue = [];
     //for (let i = 0; io.sockets.length;i++)
@@ -1112,11 +1119,12 @@ setInterval(function() {
                                     players[attr2].vector,
                             x: players[attr2].x,
                             y: players[attr2].y,
+                            bufferXY: players[attr2].bufferXY,
                             /*  x1: players[attr2].x1,
                             y1: players[attr2].y1,*/
                             energy: players[attr2].energy,
-                            energyLaser: players[attr].energyLaser,
-                            chargeLaser: players[attr].chargeLaser,
+                            energyLaser: players[attr2].energyLaser,
+                            chargeLaser: players[attr2].chargeLaser,
                             standartEnergy: players[attr2].standartEnergy,
                             angle: players[attr2].angle,
                             countWhizzbang: players[attr2].countWhizzbang,
