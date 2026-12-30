@@ -24,6 +24,7 @@ var upgrWin = null;
 var laserTimer=0;
 var laserBulletNum=null;
 var bulletLaser=null;
+var pause=false;
 var sprite={
     name: '',
     x: 0,
@@ -416,6 +417,12 @@ function drawAll()
     // {
     //     context.drawImage(imageArr.get('tanks-0'+i), i*64, 1, 64,64);
     // }
+    if (pause==true)
+    {
+        context.font = "28px Arial"
+        context.fillStyle = 'green';//800, 600)
+        context.fillText('Pause',560/2-30, 560/2-70); 
+    }
     upgrWin.draw(context);
     drawIconGun(0);
     context.font = "18px Arial"
@@ -426,6 +433,7 @@ function drawAll()
     context.fillStyle = 'red';
     context.fillText(''+player.countLaserAttack,labelGunXY.x+30, labelGunXY.y+32);
     labelGunXY.x -= 65;   
+
 }
 function drawIconGun(numGun, rectVis=true)
 {
@@ -511,6 +519,14 @@ function drawPanzer(player)
     //                                     spritesPanzer[num].w, spritesPanzer[num].h, 
     //                                     player.x-camera.x+offsetX,
     //                                     player.y-camera.y+offsetY, 64,64);
+    if (player.pause == true)
+    {
+        context.fillStyle= "#AAAAAAAA";
+        let offsetX=-32;
+        let offsetY=-32;
+        context.fillRect(player.x-camera.x+offsetX, 
+                    player.y-camera.y+offsetY, 64, 64, )
+    }
     function drawRotatedSprite(context, image, x, y, width, height, angle) {
         context.save();
         // Переносим центр координат в центр спрайта
@@ -541,18 +557,41 @@ setInterval(function() {
     timeOld = new Date().getTime();
     movement.timeAttack += timeIter;
     // if (keyUpDuration('KeyE',200)==true)
-    if (checkPressKey('KeyE'))
+    if (keyUpDuration('Space',300))
     {
-        movement.laser=true;
+        for (attr in players)
+        {   
+            if (players[attr].id==movement.id)
+            {
+                pause = !pause;
+                if (pause==true)
+                {
+                    socket.emit('pauseStart', players[attr].id);
+                }
+                else
+                {
+                    socket.emit('pauseEnd', players[attr].id);
+                }
+              //  alert(888);
+            }
+        }
     }
-    else
+    if (pause==false)
     {
-        movement.laser=false;      
+        if (checkPressKey('KeyE'))
+        {
+            movement.laser=true;
+        }
+        else
+        {
+            movement.laser=false;      
+        }
     }
+
     if (mouseLeftPress==true)
     {
         
-        if (movement.timeAttack>movement.delayAttack)
+        if (movement.timeAttack>movement.delayAttack && pause==false)
         {
             movement.timeAttack = 0;
             socket.emit('shot',{x:movement.x1,y:movement.y1,angle:movement.angle,id:movement.id});
@@ -574,7 +613,21 @@ setInterval(function() {
     
     movement.camera = camera;
     drawAll();
-  socket.emit('movement', movement);
+    // for (attr in players)
+    // {
+
+    //     if (players[attr].id==movement.id && players[attr].pause==false)
+    //     {
+    //         socket.emit('movement', movement);
+            
+    //     }
+    // }
+    if (pause==false)
+    {
+        socket.emit('movement', movement);
+    }
+        
+
 }, 1000 / 60);
 var canvas = document.getElementById('canvas');
 canvas.width = canvasWidth;
@@ -681,7 +734,7 @@ socket.on('getId', function (data) {
     updateSize();
     loadImageArr();
     upgrWin = new upgradeWindow();
-    initKeyboardAndMouse(['KeyE'])
+    initKeyboardAndMouse(['KeyE','Space'])
     //upgrWin.optUp();
 });
 socket.on('walls', function (data) {

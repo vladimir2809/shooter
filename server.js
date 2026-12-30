@@ -390,7 +390,7 @@ var optionPlayer = function()
     this.delayAttack = 1250;
     this.accuracy = 5;
     this.damage = 25;
-    this.speed = 2.5; //* 3;
+    this.speed = 2.5 ;//* 3;
 
 }
 var playerLevelParam={
@@ -405,7 +405,7 @@ var playerLevelParam={
 var Player = function(type='Player'){
     var opt= new optionPlayer();
     this.id = countId;
-    this.being = true;
+    this.being = false;
     this.type = type;
     this.standartEnergy = opt.standartEnergy;
     this.energy = opt.standartEnergy; 
@@ -439,6 +439,7 @@ var Player = function(type='Player'){
     this.camera = {},
     this.lineArr = [];
     this.bufferXY={x:0, y: 0, x1:0, y1: 0}
+    this.pause=false;
 }
 // 64 bit * (16 + 5*4)=36 param * 8 bot * 60 fps 
 var bullets = new Bullets();
@@ -467,8 +468,9 @@ io.on('connection', function(socket) {
     socket.on('new player', function() {
         let color="rgb("+randomInteger(0,155)+","+randomInteger(0,255)+","+randomInteger(0,255)+")";
         console.log(color);
-        player = new Player();
+        var player = new Player();
         player.socketId = socket.id;
+        player.being=true;
         player.id = countId;
         player.type = 'Player';
         player.standartEnergy = player.standartEnergy;
@@ -576,6 +578,10 @@ io.on('connection', function(socket) {
         
     })
     socket.on('movement', function(data) {
+        if (players.length==0)
+        {
+            return 0;
+        }
         let player = players[socket.id] || {};
         let dx = 0;
         let dy = 0;
@@ -666,8 +672,14 @@ io.on('connection', function(socket) {
             players[attr].chargeLaser=false;
             console.log("laser");
         }
-        player.bufferXY.x=player.x;
-        player.bufferXY.y=player.y;
+        // console.log(player)
+        // console.log(player.bufferXY)
+        // console.log(data)
+        if (player.being==true)
+        {
+            player.bufferXY.x=player.x;
+            player.bufferXY.y=player.y;
+        }
         player.x += dx;
         player.y += dy;
         if (collisionPlayerWalls(player)==true || collisionPlayerToPlayer(player)==true)
@@ -715,6 +727,27 @@ io.on('connection', function(socket) {
         }
         console.log (timeAttack, ' ', delayAttack)
     });
+    socket.on('pauseStart', function(data){
+        console.log (data);
+        for(attr in players)
+        {
+            if (players[attr].id==data)
+            {
+                players[attr].pause = true;
+            }
+        }
+    });
+    socket.on('pauseEnd', function(data){
+        console.log (data);
+        for(attr in players)
+        {
+            if (players[attr].id==data)
+            {
+                players[attr].pause = false;
+            }
+        }
+    });
+
 
 });
 function calcNewCoordinates()
@@ -756,6 +789,7 @@ function playerBotInit(quantity)
     {
         player = new Player();
         player.id = countId;
+        player.being = true;
         player.type = 'Bot';
         player.typePower='easy'
         player.standartEnergy = 100;
@@ -1133,7 +1167,8 @@ setInterval(function() {
                             delayAttack:players[attr2].delayAttack,
                             score: players[attr2].score,
                             level: players[attr2].level,
-                            scoreNextLevel: levelScoreArr[players[attr2].level-1]
+                            scoreNextLevel: levelScoreArr[players[attr2].level-1],
+                            pause: players[attr2].pause,
                         }
                         playersTrue.push(player);
                     }
