@@ -9,22 +9,22 @@ var app = express();
 var server = http.Server(app);
 var io = socketIO(server);
 var countId = 0;
-var quantityBot = 8;
+var quantityBot = 1; //8
 var quantityBullet = 100;
-var quantityWall = 100;
+var quantityWall =10 //100;
 var pi = 3.1415926;
 var mapSize=64;
-var widthCeils=36;
-var heightCeils=32;
+var widthCeils=10;//=36;
+var heightCeils=10;//32;
 var screenWidth = mapSize*widthCeils//1800;
 var screenHeight = mapSize*heightCeils//1600;
-var radius = 24;
+var radius = 22;
 var distAttack = 300;
 var timeIter = 0;
 var flowEnergy=10//10;
 var line = { x:null, y:null, x1:null, y1:null, numP:null };// линия для вычесления пересечений
 var levelScoreArr=[];
-var quantityBonus=200;
+var quantityBonus=4//200;
 for (let i=0;i<35;i++)
 {
     if (i<2)
@@ -853,7 +853,9 @@ function playerBotMoving(timeIter)
                 //var accuracy = 5;
                // bullets.shot(players[attr].x1,players[attr].y1,
              //               players[attr].angle+accuracy-randomInteger(0,accuracy*2),20);
-                if (players[attr].type=='Bot' && players[attr2].type=='Player')
+                if (players[attr].type=='Bot' && players[attr2].type=='Player' &&
+                        players[attr2].pause==false
+                    )
                 {       
                     let dist = calcDist(players[attr].x,players[attr].y,
                                             players[attr2].x,players[attr2].y);
@@ -935,7 +937,8 @@ function collisionPlayerBullets(player)
                     bullet.y += dy;
                     // bullet.dist += Math.sqrt(dx * dx + dy * dy);
                     
-                    if (calcDist(player.x,player.y,bullet.x,bullet.y)<radius+2)
+                    if (player.pause==false &&
+                        calcDist(player.x,player.y,bullet.x,bullet.y)<radius+2)
                     {
                         collisionPlayer(i,attr, bullet);
                         bullets.kill(i);
@@ -961,7 +964,8 @@ function collisionPlayerBullets(player)
                 for (var attr in players)
                 {
                     let player = players[attr];
-                    if (calcDist(player.x,player.y,bullet.x,bullet.y)<radius)
+                    if (player.pause==false && 
+                        calcDist(player.x,player.y,bullet.x,bullet.y)<radius)
                     {
                         collisionPlayer(i,attr, bullet);
                         console.log(bullet);
@@ -1021,7 +1025,20 @@ function collisionPlayerToPlayer(player)
     {
         if (players[attr].id!=id)
         {
-            if (calcDist(player.x,player.y,players[attr].x,players[attr].y)<radius*2)
+            //if (calcDist(player.x,player.y,players[attr].x,players[attr].y)<radius*2)
+            let obj1={
+                x:player.x-22,
+                y:player.y-22,
+                width: 48,
+                height: 48,
+            }
+            let obj2={
+                x:players[attr].x-22,
+                y:players[attr].y-22,
+                width: 48,
+                height: 48,
+            }
+            if (checkCollision(obj1, obj2)==true)
             {
                 return true;
             }
@@ -1080,7 +1097,7 @@ setInterval(function() {
             }
         }
         
-        if (players[attr].energy<players[attr].standartEnergy)
+        if (players[attr].pause==false && players[attr].energy<players[attr].standartEnergy)
         {
             players[attr].energy+=flowEnergy / (1000 / timeIter);
             if(players[attr].energy>=players[attr].standartEnergy)

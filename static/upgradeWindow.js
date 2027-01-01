@@ -10,6 +10,7 @@ var upgradeWindow = function (params)
     this.starsNameImage=["star",'starContur'];
     this.selectPosition=2;
     this.beingUpgrade=true;
+    this.flagMouse=true;
     this.countPlus=0;// количество дуступных разов пркачки.
     this.init = function ()
     {

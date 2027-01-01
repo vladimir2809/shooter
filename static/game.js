@@ -522,10 +522,10 @@ function drawPanzer(player)
     if (player.pause == true)
     {
         context.fillStyle= "#AAAAAAAA";
-        let offsetX=-32;
-        let offsetY=-32;
+        let offsetX=-26;
+        let offsetY=-26
         context.fillRect(player.x-camera.x+offsetX, 
-                    player.y-camera.y+offsetY, 64, 64, )
+                    player.y-camera.y+offsetY, 52, 52, )
     }
     function drawRotatedSprite(context, image, x, y, width, height, angle) {
         context.save();
