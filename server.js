@@ -4,6 +4,7 @@ var express = require('express');
 var http = require('http');
 var path = require('path');
 var socketIO = require('socket.io');
+var DB=require('./workDB');
 var app = express();
 //var func= require('function');
 var server = http.Server(app);
@@ -47,8 +48,8 @@ var map = {
     width: screenWidth ,
     height: screenHeight,
 };
-levelScoreArr.splice(0,2);
-levelScoreArr.splice(1,1);
+// levelScoreArr.splice(0,2);
+// levelScoreArr.splice(1,1);
 console.log('levelScoreArr',levelScoreArr);
 console.log(__dirname);
 app.set('port', 5000);
@@ -399,7 +400,7 @@ var playerLevelParam={
     levelAccuracy: 1,
     levelDamage: 1,
     levelSpeed: 1,
-    countPlus: 0,
+    countPlus: 10,
 }
 
 var Player = function(type='Player'){
@@ -421,7 +422,7 @@ var Player = function(type='Player'){
     this.levelParam = playerLevelParam;
     this.level=1;
     this.score = 0;
-    this.countUpdate=0;
+    this.countUpdate=10;
     this.vector = null;
     this.direction=1;
     this.x = 300;
@@ -731,7 +732,7 @@ io.on('connection', function(socket) {
         console.log (data);
         for(attr in players)
         {
-            if (players[attr].id==data)
+            if (players[attr].socketId == socket.id)
             {
                 players[attr].pause = true;
             }
@@ -741,13 +742,50 @@ io.on('connection', function(socket) {
         console.log (data);
         for(attr in players)
         {
-            if (players[attr].id==data)
+            if (players[attr].socketId == socket.id)
             {
                 players[attr].pause = false;
             }
         }
     });
+    socket.on('registrationUser', function(data){
+        console.log(data);
+        let dataParams={};
+        for (var attr in players)
+        {
+            // if(players[attr].id==data.idPlayer)
+            if (players[attr].socketId == socket.id)
+            {
+                 dataParams={
+                    standartEnergy:players[attr].standartEnergy,
+                    delayAttack:players[attr].delayAttack,
+                    accuracy:players[attr].accuracy,
+                    damage:players[attr].damage,
+                    speed:players[attr].speed,
+                    levelParam: players[attr].levelParam,
+                }
+            }
+        }
+        console.log(dataParams);
+        DB.regNewUser(data.login, data.password, data.ticket, dataParams);
+        // var optionPlayer = function()
+        // {
+        //     this.standartEnergy = 100;
+        //     this.delayAttack = 1250;
+        //     this.accuracy = 5;
+        //     this.damage = 25;
+        //     this.speed = 2.5 ;//* 3;
 
+        // }
+        // var playerLevelParam={
+        //     levelMaxHP: 1,
+        //     levelDelayAttack: 1,
+        //     levelAccuracy: 1,
+        //     levelDamage: 1,
+        //     levelSpeed: 1,
+        //     countPlus: 10,
+        // }
+    });
 
 });
 function calcNewCoordinates()
@@ -799,6 +837,7 @@ function playerBotInit(quantity)
         player.y = coordXY.y;
         player.x1 = 0;
         player.y1 = 0;
+        player.speed *= 3; 
         player.color = "red";
         player.angle = 0;
         players[countId] = player;
@@ -822,13 +861,13 @@ function playerBotMoving(timeIter)
             let direction=1;
             if (players[attr].takeAim==false)
             {
-                
+                let speed=players[attr].speed;
                 switch (players[attr].vector)
                 {
-                    case 0: dy--; ang = 0;  direction=1; break;
-                    case 1: dx++; ang = 90; direction=2; break;
-                    case 2: dy++; ang = 180;direction=3; break;
-                    case 3: dx--; ang = 270;direction=4; break;
+                    case 0: dy-=speed; ang = 0;  direction=1; break;
+                    case 1: dx+=speed; ang = 90; direction=2; break;
+                    case 2: dy+=speed; ang = 180;direction=3; break;
+                    case 3: dx-=speed; ang = 270;direction=4; break;
                 }
                 players[attr].x += dx;
                 players[attr].y += dy;

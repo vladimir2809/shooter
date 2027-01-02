@@ -14,8 +14,7 @@
             /* top: 50%; */
             /* transform: translate(-50%, -50%); */
         }
-        .formSignIn{
-            display: none;
+        .formSignIn, .formRegistration{
             position: absolute;
             top: 50%;
             left: 50%;
@@ -26,15 +25,31 @@
             background-color: white;
             z-index: 10;
         }
+        .formRegistration{
+            display: block;
+        }
+        .formSignIn{
+            display: none;
+        }
         h3{
             margin: 0;
             padding: 0;
+        }
+        label{
+            /* display: block; */
+            padding: 0;
+            margin: 5px 0 0 0;
+        }
+        input{
+            margin: 0 0 15px 0;
+            border: 1px solid black;
         }
         button{
             
             display: block;
             margin: 10px auto;
         }
+        
     </style>
     <script src="/socket.io/socket.io.js"></script>
     <script src="/static/function.js"></script>
@@ -59,3 +74,19 @@
 </form>
 <script src="/static/game.js"></script>
 </html>
+<form action="" class="formRegistration" id="formRegistration">
+    <h3 class="formRegistration__title">Регистрация</h3>
+    <label for="formRegistration__login">Введети ваш логин.</label>
+    <br>
+    <input type="text" name="loginReg" class="formRegistration__login">
+    <br>
+    <label for="formRegistration__password">Введети ваш пароль.</label>
+    <br>
+    <input type="password" name="passwordReg" class="formRegistration__password">
+    <br>
+    <label for="formRegistration__passwordTwo">Повторите пароль.</label>
+    <br>
+    <input type="password" name="passwordTwoReg" class="formRegistration__passwordTwo">
+    <br>
+    <button class="formRegistration__button" id="buttonReg">Отправить</button>
+</form>

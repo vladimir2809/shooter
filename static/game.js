@@ -20,6 +20,7 @@ var mouseOffsetX = 0;
 var mouseOffsetY = 0;
 
 var upgrWin = null;
+var timerCongrats = null;
 
 var laserTimer=0;
 var laserBulletNum=null;
@@ -423,6 +424,12 @@ function drawAll()
         context.fillStyle = 'green';//800, 600)
         context.fillText('Pause',560/2-30, 560/2-70); 
     }
+    if (timerCongrats!=null && timerCongrats>0)
+    {
+        context.font = "28px Arial"
+        context.fillStyle = 'red';
+        context.fillText('Поздравляем с новым уровнем!', 75, camera.height/2-20);
+    }
     upgrWin.draw(context);
     drawIconGun(0);
     context.font = "18px Arial"
@@ -556,25 +563,30 @@ setInterval(function() {
     timeIter = timeNow - timeOld;
     timeOld = new Date().getTime();
     movement.timeAttack += timeIter;
+    if (timerCongrats!=null)
+    {
+        timerCongrats-=timeIter;
+        if (timerCongrats<=0 )
+        {
+        
+            upgrWin.visible=true;
+            timerCongrats=null;
+            // upgrWin.visible=true;
+            //pause=false;
+        }
+        else
+        {
+            
+            
+        }
+
+    }
     // if (keyUpDuration('KeyE',200)==true)
     if (keyUpDuration('Space',300))
     {
-        for (attr in players)
-        {   
-            if (players[attr].id==movement.id)
-            {
-                pause = !pause;
-                if (pause==true)
-                {
-                    socket.emit('pauseStart', players[attr].id);
-                }
-                else
-                {
-                    socket.emit('pauseEnd', players[attr].id);
-                }
-              //  alert(888);
-            }
-        }
+        pause=!pause;
+        statePause(pause);
+    
     }
     if (pause==false)
     {
@@ -613,6 +625,7 @@ setInterval(function() {
     
     movement.camera = camera;
     drawAll();
+
     // for (attr in players)
     // {
 
@@ -629,6 +642,26 @@ setInterval(function() {
         
 
 }, 1000 / 60);
+function statePause(flag)
+{
+    for (attr in players)
+    {   
+        if (players[attr].id==movement.id)
+        {
+            //pause = !pause;
+            pause=flag;
+            if (pause==true)
+            {
+                socket.emit('pauseStart', players[attr].id);
+            }
+            else
+            {
+                socket.emit('pauseEnd', players[attr].id);
+            }
+            //  alert(888);
+        }
+    }
+}
 var canvas = document.getElementById('canvas');
 canvas.width = canvasWidth;
 canvas.height = canvasHeight;
@@ -684,6 +717,8 @@ document.addEventListener('keydown', function(event){
     {
         event.preventDefault();
         upgrWin.visible=false;
+        pause=false;
+        statePause(false);
     }
     else  if (upgrWin.visible==false && event.key=="Enter")
     {
@@ -702,7 +737,11 @@ socket.on('optUp', function(data){
     //alert(123);
     console.log(data);
     upgrWin.optUp(data);
-    upgrWin.visible=true;
+    timerCongrats=3000;
+    pause=true;
+    statePause(true);
+    //pause=true;
+    //upgrWin.visible=true;
 })
 socket.on('newBurst', function (data) {
     burstArr[0].start(data.x-camera.x,data.y-camera.y);
@@ -753,6 +792,22 @@ window.addEventListener('mouseup', function () {
         //    if (mouseClick == true) mouseClick = false;
         //}, 100);
     } 
+});
+window.addEventListener('load', function(){
+    let formRegistration=document.getElementById('formRegistration');
+    console.log (formRegistration);
+    formRegistration.addEventListener("submit",function(event){
+        event.preventDefault();
+        let  dataForm = new FormData(formRegistration);
+        console.log(Object.fromEntries(dataForm));
+        dataForm=Object.fromEntries(dataForm);
+        data={
+            login: dataForm.loginReg,
+            password: dataForm.passwordReg,
+            ticket: 'kkkkmk',
+        }
+        socket.emit('registrationUser', data);
+    });
 });
 //// функция расчета угла между 2 точками
 //function angleIm(x1,y1, x2,y2){
